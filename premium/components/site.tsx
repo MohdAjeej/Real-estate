@@ -220,21 +220,28 @@ export function Header({ brand, user }: { brand: string; user: boolean }) {
         </Link>
         <nav className={mobile ? "expanded" : ""}>
           {Object.entries(menus).map(([label, items]) => (
-            <div key={label}>
+            <div key={label} className="nav-item">
+              <Link
+                href={"/" + label.toLowerCase()}
+                className="nav-link"
+                onClick={() => mobile && menu(false)}
+              >
+                {label}
+              </Link>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   set(open === label ? "" : label);
                 }}
                 aria-expanded={open === label}
+                className="dropdown-toggle"
               >
-                {label}
                 <ChevronDown size={14} />
               </button>
               {open === label && (
                 <div className="dropdown">
                   {items.map(([t, url]) => (
-                    <Link href={"/" + url} key={t}>
+                    <Link href={"/" + url} key={t} onClick={() => menu(false)}>
                       {t}
                     </Link>
                   ))}
