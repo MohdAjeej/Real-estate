@@ -1,5 +1,6 @@
 import { db, visible } from "@/lib/db";
-import { photos, money, slug } from "@/lib/data";
+import { ListingMap } from "@/components/listing-map";
+import { photos, money } from "@/lib/data";
 import { search } from "@/lib/search";
 import { Cards, Filters } from "@/components/market";
 import { Inquiry } from "@/components/forms";
@@ -143,6 +144,9 @@ export default async function RentPage({
       )}
 
       {/* How to Rent */}
+      <Band title="Rentals on the Map" tag="Map Search" id="map">
+        <ListingMap query={{ purpose: "Rent" }} height={460} label="Rental homes map" emptyText="No rentals with a published location yet." />
+      </Band>
       <Band title="How to Rent a Property" tag="Rental Process" cream>
         <div className="cards">
           <Step

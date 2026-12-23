@@ -1,6 +1,6 @@
-import { db, site, visible, published } from "@/lib/db";
-import { current } from "@/auth";
-import { cities, slug, photos, money, sections } from "@/lib/data";
+import { db, visible } from "@/lib/db";
+import { ListingMap } from "@/components/listing-map";
+import { cities, slug, photos, money } from "@/lib/data";
 import { search } from "@/lib/search";
 import { Cards, Filters } from "@/components/market";
 import { Calculator, Inquiry } from "@/components/forms";
@@ -246,6 +246,9 @@ export default async function BuyPage({
       </Band>
 
       {/* Communities */}
+      <Band title="Search on the Map" tag="Map Search" id="map">
+        <ListingMap query={{ purpose: "Buy" }} height={460} label="Homes for sale map" emptyText="No homes for sale with a published location yet." />
+      </Band>
       <Band title="Explore Communities" tag="Neighbourhoods">
         <div className="cards">
           {Object.keys(cities)

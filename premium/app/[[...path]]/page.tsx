@@ -4,13 +4,15 @@ import { cities, slug, photos, money, sections } from "@/lib/data";
 import { search } from "@/lib/search";
 import {
   Cards,
-  MapView,
   Save,
   Share,
   Gallery,
   Filters,
 } from "@/components/market";
 import { Hero } from "@/components/site";
+import { HomeFilm } from "@/components/home-film";
+import { HomeBrochure } from "@/components/home-brochure";
+import { ListingMap, PropertyLocationMap } from "@/components/listing-map";
 import { Calculator, Inquiry, Newsletter } from "@/components/forms";
 import { account, google } from "@/app/actions";
 import { notFound } from "next/navigation";
@@ -251,13 +253,14 @@ async function Home() {
         <Band title="Explore the GTA" tag="Communities" link="/communities">
           <Locations />
         </Band>,
-        <Band title="Search by location" link="/properties?view=map">
-          <MapView items={serialize(inventory[1].rows)} />
+        <Band title="Search by location" link="/properties/map">
+          <ListingMap height={460} label="Listings across the Greater Toronto Area" />
         </Band>,
         list(6),
         list(7),
         <Band title="Move on your terms" tag="Our services" cream>
           <Tiles links={services} />
+          <HomeBrochure />
         </Band>,
         <Band title="Why Harbour">
           <p>
@@ -331,7 +334,12 @@ async function Home() {
           </Link>
         </Band>,
       ].map((part, i) =>
-        hidden.includes(sections[i]) ? null : <div key={i}>{part}</div>,
+        hidden.includes(sections[i]) ? null : (
+          <div key={i}>
+            {i === 1 && <HomeFilm />}
+            {part}
+          </div>
+        ),
       )}
     </>
   );
@@ -396,7 +404,12 @@ async function Results({ q }: { q: Query }) {
           <Save kind="Search" id={params.toString() || "all"} data={q} />
         </div>
       </div>
-      {q.view === "map" && <MapView items={serialize(rows)} />}
+      {q.view === "map" && (
+        <ListingMap
+          height={480}
+          query={Object.fromEntries(Object.entries(q).filter(([k]) => ["purpose", "type", "city", "min", "max", "beds", "baths", "status", "open", "q"].includes(k)))}
+        />
+      )}
       <Cards
         items={serialize(rows)}
         list={q.view === "list" || q.view === "map"}
@@ -428,6 +441,9 @@ async function Property({ id }: { id: string }) {
       create: { site, userId: u.id, kind: "Recent", key: x.id, data: {} },
       update: { updated: new Date() },
     });
+  const tours = x.demo
+    ? 0
+    : await db.propertyVirtualTour.count({ where: { site, propertyId: x.id, published: true, authorized: true } });
   const similar = await db.property.findMany({
     where: {
       ...visible,
@@ -514,9 +530,34 @@ async function Property({ id }: { id: string }) {
                 </p>
               ),
           )}
+          {x.attribution && (
+            <small className="block attribution">
+              {x.listingBrokerage ? "Listing brokerage: " + x.listingBrokerage + ". " : ""}
+              {x.attribution}
+              {(() => {
+                const link = (x.detail as Record<string, string>)?.["More information"];
+                return x.sourceKey === "crea-ddf" && typeof link === "string" && /^https:\/\/(www\.)?realtor\.ca\//.test(link) ? (
+                  <>
+                    {" "}
+                    <a className="underline" href={link} target="_blank" rel="noopener">
+                      View on REALTOR.ca ↗
+                    </a>
+                  </>
+                ) : null;
+              })()}
+            </small>
+          )}
           <div className="tools">
+            {tours > 0 && (
+              <Link className="btn" href={"/properties/" + x.slug + "/virtual-tour"}>
+                Virtual tour
+              </Link>
+            )}
+            <Link className="outline-btn" href={"/properties/" + x.slug + "/brochure"}>
+              Property brochure
+            </Link>
             <a className="outline-btn" href={"/api/v1/brochure?id=" + x.id}>
-              Download brochure
+              Text summary
             </a>
             {process.env.WHATSAPP_NUMBER && (
               <a
@@ -536,7 +577,8 @@ async function Property({ id }: { id: string }) {
               </Link>
             )}
           </div>
-          <MapView items={serialize([x])} />
+          <h3 className="pt-6">Location &amp; neighbourhood</h3>
+          <PropertyLocationMap id={x.id} price={Number(x.price)} purpose={x.purpose} />
         </div>
         {x.status === "Active" ? (
           <Inquiry

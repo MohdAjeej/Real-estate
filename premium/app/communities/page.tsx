@@ -1,4 +1,5 @@
 import { db, visible } from "@/lib/db";
+import { CommunityMap } from "@/components/listing-map";
 import { cities, slug, photos } from "@/lib/data";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -89,6 +90,9 @@ export default async function CommunitiesPage() {
       </Band>
 
       {/* Featured Communities */}
+      <Band title="Communities on the Map" tag="Brampton & the GTA" id="map">
+        <CommunityMap />
+      </Band>
       <Band title="Featured Communities" tag="GTA Neighbourhoods" cream id="all-communities">
         <div className="cards">
           {Object.entries(cities).map(([city, description], index) => {

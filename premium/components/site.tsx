@@ -29,15 +29,16 @@ import { Button } from "./ui/button";
 export const useNotice = create<{ text: string; say: (s: string) => void }>(
   (set) => ({ text: "", say: (text) => set({ text }) }),
 );
-export async function request(path: string, data?: unknown) {
+export async function request(path: string, data?: unknown, options: { signal?: AbortSignal } = {}) {
   const r = await fetch(
     "/api/v1/" + path,
     data === undefined
-      ? {}
+      ? { signal: options.signal }
       : {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
+          signal: options.signal,
         },
   );
   const result = await r.json();
@@ -166,6 +167,7 @@ const menus: Record<string, string[][]> = {
   Buy: [
     ["Buyer services", "buy"],
     ["All properties", "properties"],
+    ["Map search", "properties/map"],
     ["Luxury homes", "luxury"],
     ["Open houses", "open-houses"],
     ["Pre-construction", "pre-construction"],
@@ -177,6 +179,7 @@ const menus: Record<string, string[][]> = {
   ],
   Rent: [
     ["Find a rental", "properties?purpose=Rent"],
+    ["Rentals on the map", "properties/map?purpose=Rent"],
     ["Tenant & landlord services", "rent"],
   ],
   Communities: [
@@ -187,6 +190,8 @@ const menus: Record<string, string[][]> = {
     ["About us", "about"],
     ["Our agents", "agents"],
     ["Journal", "blog"],
+    ["Our brochure", "brochure"],
+    ["RECO Information Guide", "resources/reco-information-guide"],
     ["Contact us", "contact"],
   ],
 };

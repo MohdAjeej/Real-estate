@@ -11,11 +11,13 @@
     "worker": "tsx worker.ts",
     "test": "tsx --test tests/*.test.ts",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "brochure": "tsx scripts/brochure/build.ts && python -P scripts/brochure/pages.py"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1191.0",
     "@aws-sdk/s3-request-presigner": "^3.1191.0",
+    "@googlemaps/markerclusterer": "^2.6.2",
     "@hookform/resolvers": "^7.0.21",
     "@prisma/client": "^6.19.3",
     "@radix-ui/react-slot": "^1.5.3",
@@ -27,6 +29,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/react-is": "^19.3.0",
+    "@vis.gl/react-google-maps": "^1.10.2",
     "bcryptjs": "^3.0.3",
     "bullmq": "^6.7.15",
     "class-variance-authority": "^0.7.1",
@@ -42,9 +45,11 @@
     "next-auth": "^5.0.0-beta.32",
     "otpauth": "^9.6.0",
     "papaparse": "^5.7.2",
+    "pdfjs-dist": "^6.5.438",
     "pg": "^8.23.1",
     "prettier": "^3.10.3",
     "prisma": "^6.19.3",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
@@ -53,12 +58,16 @@
     "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
+    "terra-draw": "^1.41.0",
+    "terra-draw-google-maps-adapter": "^1.7.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@types/google.maps": "^3.67.1",
+    "@types/qrcode": "^1.5.6",
     "eslint": "^9.39.5",
     "typescript-eslint": "^8.76.0"
   }

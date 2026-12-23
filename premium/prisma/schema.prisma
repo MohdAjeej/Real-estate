@@ -11,22 +11,22 @@ model Brokerage {
   id               String         @id @default(uuid()) @db.Uuid
   created          DateTime       @default(now())
   updated          DateTime       @updatedAt
-  rowsUser         User[]
-  rowsToken        Token[]
-  rowsProperty     Property[]
-  rowsPriceHistory PriceHistory[]
-  rowsLead         Lead[]
-  rowsActivity     Activity[]
-  rowsPreference   Preference[]
-  rowsContent      Content[]
-  rowsMessage      Message[]
-  rowsSubscription Subscription[]
-  rowsCampaign     Campaign[]
-  rowsDelivery     Delivery[]
-  rowsAudit        Audit[]
-  rowsRate         Rate[]
   key              String         @unique
   name             String
+  rowsActivity     Activity[]
+  rowsAudit        Audit[]
+  rowsCampaign     Campaign[]
+  rowsContent      Content[]
+  rowsDelivery     Delivery[]
+  rowsLead         Lead[]
+  rowsMessage      Message[]
+  rowsPreference   Preference[]
+  rowsPriceHistory PriceHistory[]
+  rowsProperty     Property[]
+  rowsRate         Rate[]
+  rowsSubscription Subscription[]
+  rowsToken        Token[]
+  rowsUser         User[]
 }
 
 model User {
@@ -34,14 +34,6 @@ model User {
   created            DateTime     @default(now())
   updated            DateTime     @updatedAt
   site               String
-  brokerage          Brokerage    @relation(fields: [site], references: [key])
-  rowsTokenuser      Token[]      @relation("Tokenuser")
-  rowsPropertyagent  Property[]   @relation("Propertyagent")
-  rowsPropertyowner  Property[]   @relation("Propertyowner")
-  rowsLeadagent      Lead[]       @relation("Leadagent")
-  rowsLeadcustomer   Lead[]       @relation("Leadcustomer")
-  rowsPreferenceuser Preference[] @relation("Preferenceuser")
-  rowsMessageuser    Message[]    @relation("Messageuser")
   name               String
   email              String
   password           String?
@@ -51,6 +43,14 @@ model User {
   active             Boolean      @default(true)
   version            Int          @default(1)
   profile            Json         @default("{}")
+  rowsLeadagent      Lead[]       @relation("Leadagent")
+  rowsLeadcustomer   Lead[]       @relation("Leadcustomer")
+  rowsMessageuser    Message[]    @relation("Messageuser")
+  rowsPreferenceuser Preference[] @relation("Preferenceuser")
+  rowsPropertyagent  Property[]   @relation("Propertyagent")
+  rowsPropertyowner  Property[]   @relation("Propertyowner")
+  rowsTokenuser      Token[]      @relation("Tokenuser")
+  brokerage          Brokerage    @relation(fields: [site], references: [key])
 
   @@unique([site, email])
 }
@@ -60,26 +60,22 @@ model Token {
   created   DateTime  @default(now())
   updated   DateTime  @updatedAt
   site      String
-  brokerage Brokerage @relation(fields: [site], references: [key])
-  user      User      @relation("Tokenuser", fields: [userId], references: [id])
   userId    String    @db.Uuid
   hash      String    @unique
   purpose   String
   expires   DateTime
+  brokerage Brokerage @relation(fields: [site], references: [key])
+  user      User      @relation("Tokenuser", fields: [userId], references: [id])
 
   @@index([expires])
 }
 
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model Property {
   id                       String         @id @default(uuid()) @db.Uuid
   created                  DateTime       @default(now())
   updated                  DateTime       @updatedAt
   site                     String
-  brokerage                Brokerage      @relation(fields: [site], references: [key])
-  agent                    User?          @relation("Propertyagent", fields: [agentId], references: [id])
-  owner                    User?          @relation("Propertyowner", fields: [ownerId], references: [id])
-  rowsPriceHistoryproperty PriceHistory[] @relation("PriceHistoryproperty")
-  rowsLeadproperty         Lead[]         @relation("Leadproperty")
   slug                     String
   reference                String
   title                    String
@@ -113,11 +109,26 @@ model Property {
   ownerId                  String?        @db.Uuid
   demo                     Boolean        @default(false)
   deleted                  DateTime?
+  /// Source attribution and duplicate prevention (migration 002)
+  sourceKey                String?
+  sourceListingKey         String?
+  sourceUpdated            DateTime?
+  attribution              String?
+  listingBrokerage         String?
+  listingAgent             String?
+  virtualTourUrl           String?
+  rowsLeadproperty         Lead[]         @relation("Leadproperty")
+  rowsPriceHistoryproperty PriceHistory[] @relation("PriceHistoryproperty")
+  agent                    User?          @relation("Propertyagent", fields: [agentId], references: [id])
+  owner                    User?          @relation("Propertyowner", fields: [ownerId], references: [id])
+  brokerage                Brokerage      @relation(fields: [site], references: [key])
 
   @@unique([site, slug])
   @@unique([site, reference])
   @@index([site, city, purpose, status, price])
   @@index([site, agentId])
+  @@index([site, lat, lng])
+  @@index([sourceKey, sourceListingKey])
 }
 
 model PriceHistory {
@@ -125,10 +136,10 @@ model PriceHistory {
   created    DateTime  @default(now())
   updated    DateTime  @updatedAt
   site       String
-  brokerage  Brokerage @relation(fields: [site], references: [key])
-  property   Property  @relation("PriceHistoryproperty", fields: [propertyId], references: [id])
   propertyId String    @db.Uuid
   price      Decimal   @db.Decimal(14, 2)
+  property   Property  @relation("PriceHistoryproperty", fields: [propertyId], references: [id])
+  brokerage  Brokerage @relation(fields: [site], references: [key])
 
   @@index([propertyId, created])
 }
@@ -138,11 +149,6 @@ model Lead {
   created          DateTime   @default(now())
   updated          DateTime   @updatedAt
   site             String
-  brokerage        Brokerage  @relation(fields: [site], references: [key])
-  agent            User?      @relation("Leadagent", fields: [agentId], references: [id])
-  customer         User?      @relation("Leadcustomer", fields: [customerId], references: [id])
-  property         Property?  @relation("Leadproperty", fields: [propertyId], references: [id])
-  rowsActivitylead Activity[] @relation("Activitylead")
   name             String
   email            String
   phone            String?
@@ -161,6 +167,11 @@ model Lead {
   agentId          String?    @db.Uuid
   customerId       String?    @db.Uuid
   propertyId       String?    @db.Uuid
+  rowsActivitylead Activity[] @relation("Activitylead")
+  agent            User?      @relation("Leadagent", fields: [agentId], references: [id])
+  customer         User?      @relation("Leadcustomer", fields: [customerId], references: [id])
+  property         Property?  @relation("Leadproperty", fields: [propertyId], references: [id])
+  brokerage        Brokerage  @relation(fields: [site], references: [key])
 
   @@unique([site, email, kind])
   @@index([site, agentId, stage])
@@ -172,8 +183,6 @@ model Activity {
   created    DateTime  @default(now())
   updated    DateTime  @updatedAt
   site       String
-  brokerage  Brokerage @relation(fields: [site], references: [key])
-  lead       Lead      @relation("Activitylead", fields: [leadId], references: [id])
   leadId     String    @db.Uuid
   action     String
   text       String
@@ -181,6 +190,8 @@ model Activity {
   done       Boolean   @default(false)
   amount     Decimal?  @db.Decimal(14, 2)
   commission Decimal?  @db.Decimal(14, 2)
+  lead       Lead      @relation("Activitylead", fields: [leadId], references: [id])
+  brokerage  Brokerage @relation(fields: [site], references: [key])
 
   @@index([site, leadId, created])
   @@index([site, due])
@@ -191,12 +202,12 @@ model Preference {
   created   DateTime  @default(now())
   updated   DateTime  @updatedAt
   site      String
-  brokerage Brokerage @relation(fields: [site], references: [key])
-  user      User      @relation("Preferenceuser", fields: [userId], references: [id])
   userId    String    @db.Uuid
   kind      String
   key       String
   data      Json
+  brokerage Brokerage @relation(fields: [site], references: [key])
+  user      User      @relation("Preferenceuser", fields: [userId], references: [id])
 
   @@unique([site, userId, kind, key])
 }
@@ -206,13 +217,13 @@ model Content {
   created   DateTime  @default(now())
   updated   DateTime  @updatedAt
   site      String
-  brokerage Brokerage @relation(fields: [site], references: [key])
   kind      String
   title     String
   slug      String
   body      String
   image     String?
   published Boolean   @default(false)
+  brokerage Brokerage @relation(fields: [site], references: [key])
 
   @@unique([site, kind, slug])
 }
@@ -222,12 +233,12 @@ model Message {
   created   DateTime  @default(now())
   updated   DateTime  @updatedAt
   site      String
-  brokerage Brokerage @relation(fields: [site], references: [key])
-  user      User?     @relation("Messageuser", fields: [userId], references: [id])
   userId    String?   @db.Uuid
   thread    String
   question  String
   answer    String
+  brokerage Brokerage @relation(fields: [site], references: [key])
+  user      User?     @relation("Messageuser", fields: [userId], references: [id])
 
   @@index([site, thread])
 }
@@ -237,13 +248,13 @@ model Subscription {
   created                  DateTime   @default(now())
   updated                  DateTime   @updatedAt
   site                     String
-  brokerage                Brokerage  @relation(fields: [site], references: [key])
-  rowsDeliverysubscription Delivery[] @relation("Deliverysubscription")
   email                    String
   phone                    String?
   channel                  String
   enabled                  Boolean    @default(true)
   token                    String     @unique
+  rowsDeliverysubscription Delivery[] @relation("Deliverysubscription")
+  brokerage                Brokerage  @relation(fields: [site], references: [key])
 
   @@unique([site, email, channel])
 }
@@ -253,8 +264,6 @@ model Campaign {
   created              DateTime   @default(now())
   updated              DateTime   @updatedAt
   site                 String
-  brokerage            Brokerage  @relation(fields: [site], references: [key])
-  rowsDeliverycampaign Delivery[] @relation("Deliverycampaign")
   title                String
   body                 String
   channel              String
@@ -263,6 +272,8 @@ model Campaign {
   delay                Int
   start                DateTime
   active               Boolean    @default(true)
+  brokerage            Brokerage  @relation(fields: [site], references: [key])
+  rowsDeliverycampaign Delivery[] @relation("Deliverycampaign")
 }
 
 model Delivery {
@@ -270,14 +281,14 @@ model Delivery {
   created        DateTime     @default(now())
   updated        DateTime     @updatedAt
   site           String
-  brokerage      Brokerage    @relation(fields: [site], references: [key])
-  campaign       Campaign     @relation("Deliverycampaign", fields: [campaignId], references: [id])
-  subscription   Subscription @relation("Deliverysubscription", fields: [subscriptionId], references: [id])
   campaignId     String       @db.Uuid
   subscriptionId String       @db.Uuid
   event          String
   state          String
   due            DateTime
+  campaign       Campaign     @relation("Deliverycampaign", fields: [campaignId], references: [id])
+  brokerage      Brokerage    @relation(fields: [site], references: [key])
+  subscription   Subscription @relation("Deliverysubscription", fields: [subscriptionId], references: [id])
 
   @@unique([campaignId, subscriptionId, event])
   @@index([site, state, due])
@@ -288,10 +299,10 @@ model Audit {
   created   DateTime  @default(now())
   updated   DateTime  @updatedAt
   site      String
-  brokerage Brokerage @relation(fields: [site], references: [key])
   actor     String
   action    String
   target    String
+  brokerage Brokerage @relation(fields: [site], references: [key])
 
   @@index([site, created])
 }
@@ -301,10 +312,403 @@ model Rate {
   created   DateTime  @default(now())
   updated   DateTime  @updatedAt
   site      String
-  brokerage Brokerage @relation(fields: [site], references: [key])
   key       String
   count     Int       @default(1)
   expires   DateTime
+  brokerage Brokerage @relation(fields: [site], references: [key])
 
   @@unique([site, key])
+}
+
+// ───────────── Property data integrations, maps and media (migration 002) ─────────────
+
+/// Authorized listing providers (CREA DDF®, PropTx IDX/VOW, brokerage feed, CSV, manual).
+model PropertyDataSource {
+  id            String            @id @default(uuid()) @db.Uuid
+  created       DateTime          @default(now())
+  updated       DateTime          @updatedAt
+  site          String
+  key           String
+  name          String
+  kind          String
+  provider      String
+  website       String?
+  docsUrl       String?
+  /// Not configured · Pending approval · Connected · Error · Disabled
+  status        String            @default("Not configured")
+  authorized    Boolean           @default(false)
+  attribution   String            @default("")
+  /// Non-secret settings only. Credentials stay in environment variables.
+  config        Json              @default("{}")
+  lastSyncAt    DateTime?
+  lastSuccessAt DateTime?
+  lastError     String?
+  feeds         PropertyFeed[]
+  logs          PropertySyncLog[]
+
+  @@unique([site, key])
+}
+
+model PropertyFeed {
+  id              String             @id @default(uuid()) @db.Uuid
+  created         DateTime           @default(now())
+  updated         DateTime           @updatedAt
+  site            String
+  sourceId        String             @db.Uuid
+  name            String
+  resource        String             @default("Property")
+  purpose         String?
+  enabled         Boolean            @default(false)
+  intervalMinutes Int                @default(60)
+  /// Last modification timestamp received from the provider (incremental sync cursor)
+  cursor          String?
+  lastRunAt       DateTime?
+  source          PropertyDataSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  logs            PropertySyncLog[]
+
+  @@unique([sourceId, name])
+}
+
+model PropertySyncLog {
+  id            String             @id @default(uuid()) @db.Uuid
+  created       DateTime           @default(now())
+  site          String
+  sourceId      String             @db.Uuid
+  feedId        String?            @db.Uuid
+  trigger       String             @default("Manual")
+  /// Running · Success · Partial · Failed · Skipped
+  status        String
+  attempt       Int                @default(1)
+  finished      DateTime?
+  fetched       Int                @default(0)
+  inserted      Int                @default(0)
+  changed       Int                @default(0)
+  priceChanges  Int                @default(0)
+  statusChanges Int                @default(0)
+  removed       Int                @default(0)
+  duplicates    Int                @default(0)
+  failed        Int                @default(0)
+  message       String             @default("")
+  errors        Json               @default("[]")
+  source        PropertyDataSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  feed          PropertyFeed?      @relation(fields: [feedId], references: [id], onDelete: SetNull)
+
+  @@index([site, created])
+  @@index([sourceId, created])
+}
+
+/// Address components and how precisely the location may be shown.
+model PropertyLocation {
+  id               String    @id @default(uuid()) @db.Uuid
+  created          DateTime  @default(now())
+  updated          DateTime  @updatedAt
+  site             String
+  propertyId       String    @unique @db.Uuid
+  formattedAddress String?
+  neighbourhood    String?
+  community        String?
+  municipality     String?
+  province         String    @default("ON")
+  postalCode       String?
+  placeId          String?
+  /// Exact · Approximate · Hidden (consent or feed rules may restrict display)
+  display          String    @default("Exact")
+  verifiedAt       DateTime?
+
+  @@index([site, municipality])
+}
+
+/// Coordinates with provenance. Property.lat/lng mirrors these for indexed map queries.
+model PropertyCoordinates {
+  id         String   @id @default(uuid()) @db.Uuid
+  created    DateTime @default(now())
+  updated    DateTime @updatedAt
+  site       String
+  propertyId String   @unique @db.Uuid
+  lat        Float
+  lng        Float
+  /// Rooftop · Interpolated · Postal · Municipality
+  accuracy   String
+  /// Feed · Geocoding API · Manual
+  source     String
+  geocodedAt DateTime @default(now())
+
+  @@index([site, lat, lng])
+}
+
+model PropertyMedia {
+  id          String   @id @default(uuid()) @db.Uuid
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+  site        String
+  propertyId  String   @db.Uuid
+  /// Photo · Video · YouTube · Matterport · Panorama · FloorPlan · Drone · Thumbnail
+  kind        String
+  url         String
+  title       String   @default("")
+  description String   @default("")
+  room        String?
+  order       Int      @default(0)
+  /// Authentic photo · Virtually staged · Artist rendering · Illustration
+  label       String   @default("Authentic photo")
+  source      String   @default("Brokerage")
+  authorized  Boolean  @default(false)
+  published   Boolean  @default(false)
+
+  @@index([site, propertyId, kind])
+}
+
+model PropertyVirtualTour {
+  id          String            @id @default(uuid()) @db.Uuid
+  created     DateTime          @default(now())
+  updated     DateTime          @updatedAt
+  site        String
+  propertyId  String            @db.Uuid
+  title       String
+  description String            @default("")
+  /// YouTube · Matterport · MP4 · Panorama · Drone · Cinematic
+  kind        String
+  url         String
+  thumbnail   String?
+  published   Boolean           @default(false)
+  authorized  Boolean           @default(false)
+  order       Int               @default(0)
+  createdBy   String?
+  rooms       VirtualTourRoom[]
+  panoramas   PanoramaImage[]
+  floorPlans  FloorPlan[]
+
+  @@index([site, propertyId, published])
+}
+
+model VirtualTourRoom {
+  id           String              @id @default(uuid()) @db.Uuid
+  created      DateTime            @default(now())
+  updated      DateTime            @updatedAt
+  tourId       String              @db.Uuid
+  name         String
+  description  String              @default("")
+  order        Int                 @default(0)
+  /// Seek position within a video tour
+  startSeconds Int?
+  mediaUrl     String?
+  floorPlanId  String?             @db.Uuid
+  /// Hotspot position on the floor plan, 0–1
+  planX        Float?
+  planY        Float?
+  tour         PropertyVirtualTour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  panoramas    PanoramaImage[]
+
+  @@index([tourId, order])
+}
+
+model PanoramaImage {
+  id         String              @id @default(uuid()) @db.Uuid
+  created    DateTime            @default(now())
+  updated    DateTime            @updatedAt
+  tourId     String              @db.Uuid
+  roomId     String?             @db.Uuid
+  url        String
+  title      String              @default("")
+  initialYaw Float               @default(0)
+  order      Int                 @default(0)
+  tour       PropertyVirtualTour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  room       VirtualTourRoom?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  @@index([tourId, order])
+}
+
+model FloorPlan {
+  id       String              @id @default(uuid()) @db.Uuid
+  created  DateTime            @default(now())
+  updated  DateTime            @updatedAt
+  tourId   String              @db.Uuid
+  level    String
+  title    String              @default("")
+  imageUrl String
+  areaSqft Int?
+  order    Int                 @default(0)
+  tour     PropertyVirtualTour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId, order])
+}
+
+// ───────────── Brochures ─────────────
+
+model Brochure {
+  id          String             @id @default(uuid()) @db.Uuid
+  created     DateTime           @default(now())
+  updated     DateTime           @updatedAt
+  site        String
+  slug        String
+  title       String
+  description String             @default("")
+  /// Company · Property
+  kind        String             @default("Company")
+  propertyId  String?            @db.Uuid
+  coverUrl    String?
+  published   Boolean            @default(false)
+  versions    BrochureVersion[]
+  downloads   BrochureDownload[]
+
+  @@unique([site, slug])
+}
+
+model BrochureVersion {
+  id         String             @id @default(uuid()) @db.Uuid
+  created    DateTime           @default(now())
+  updated    DateTime           @updatedAt
+  brochureId String             @db.Uuid
+  version    Int
+  label      String             @default("")
+  webUrl     String
+  printUrl   String?
+  sourceUrl  String?
+  pageImages String[]
+  pages      Int
+  sizeBytes  Int                @default(0)
+  notes      String             @default("")
+  /// Draft · Pending compliance review · Approved · Retired
+  status     String             @default("Draft")
+  published  Boolean            @default(false)
+  createdBy  String?
+  brochure   Brochure           @relation(fields: [brochureId], references: [id], onDelete: Cascade)
+  downloads  BrochureDownload[]
+
+  @@unique([brochureId, version])
+}
+
+model BrochureDownload {
+  id         String           @id @default(uuid()) @db.Uuid
+  created    DateTime         @default(now())
+  brochureId String           @db.Uuid
+  versionId  String?          @db.Uuid
+  /// web · print · view · share
+  variant    String
+  referrer   String?
+  visitor    String?
+  brochure   Brochure         @relation(fields: [brochureId], references: [id], onDelete: Cascade)
+  version    BrochureVersion? @relation(fields: [versionId], references: [id], onDelete: SetNull)
+
+  @@index([brochureId, created])
+}
+
+// ───────────── Mortgage rates and calculations ─────────────
+
+/// Latest observation per published series (Bank of Canada Valet) or manual entry.
+model MortgageRate {
+  id         String   @id @default(uuid()) @db.Uuid
+  created    DateTime @default(now())
+  updated    DateTime @updatedAt
+  seriesId   String   @unique
+  key        String   @unique
+  label      String
+  termYears  Float?
+  rate       Decimal  @db.Decimal(6, 3)
+  observedOn DateTime @db.Date
+  fetchedAt  DateTime
+  source     String   @default("Bank of Canada")
+  sourceUrl  String
+  manual     Boolean  @default(false)
+}
+
+model MortgageRateHistory {
+  id         String   @id @default(uuid()) @db.Uuid
+  created    DateTime @default(now())
+  seriesId   String
+  rate       Decimal  @db.Decimal(6, 3)
+  observedOn DateTime @db.Date
+
+  @@unique([seriesId, observedOn])
+}
+
+/// Anonymous calculation records for reporting. No personal information.
+model MortgageCalculation {
+  id         String   @id @default(uuid()) @db.Uuid
+  created    DateTime @default(now())
+  site       String
+  kind       String   @default("Payment")
+  rateSource String
+  price      Decimal? @db.Decimal(14, 2)
+  rate       Decimal? @db.Decimal(6, 3)
+  frequency  String?
+  inputs     Json
+  outputs    Json
+  propertyId String?  @db.Uuid
+
+  @@index([site, created])
+}
+
+/// Date-versioned regulatory and calculator parameters (insurance, LTT, stress test).
+model FinancialParameter {
+  id            String   @id @default(uuid()) @db.Uuid
+  created       DateTime @default(now())
+  updated       DateTime @updatedAt
+  key           String
+  effectiveFrom DateTime @db.Date
+  data          Json
+  source        String
+  sourceUrl     String
+  status        String   @default("Pending Verification")
+  notes         String   @default("")
+
+  @@unique([key, effectiveFrom])
+}
+
+// ───────────── RECO compliance ─────────────
+
+model ComplianceRequirement {
+  id           String             @id @default(uuid()) @db.Uuid
+  created      DateTime           @default(now())
+  updated      DateTime           @updatedAt
+  site         String
+  code         String
+  category     String
+  requirement  String
+  reference    String
+  referenceUrl String
+  /// Implemented · Pending Verification · Pending Brokerage Approval · Action Required · Not Applicable
+  status       String             @default("Action Required")
+  evidence     String             @default("")
+  pending      String             @default("")
+  approval     String             @default("")
+  reviewer     String?
+  reviewedAt   DateTime?
+  order        Int                @default(0)
+  reviews      ComplianceReview[]
+
+  @@unique([site, code])
+}
+
+model ComplianceReview {
+  id            String                @id @default(uuid()) @db.Uuid
+  created       DateTime              @default(now())
+  requirementId String                @db.Uuid
+  status        String
+  notes         String                @default("")
+  reviewer      String
+  reviewerId    String?               @db.Uuid
+  requirement   ComplianceRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  @@index([requirementId, created])
+}
+
+/// Written consents for advertising properties, identifying parties or disclosing agreement terms.
+model MarketingConsent {
+  id          String    @id @default(uuid()) @db.Uuid
+  created     DateTime  @default(now())
+  updated     DateTime  @updatedAt
+  site        String
+  propertyId  String?   @db.Uuid
+  /// Property advertising · Seller identification · Buyer identification · Sold price disclosure · Photography · Testimonial · Virtual tour
+  kind        String
+  grantedBy   String
+  documentRef String
+  grantedAt   DateTime
+  expiresAt   DateTime?
+  withdrawnAt DateTime?
+  notes       String    @default("")
+  recordedBy  String?
+
+  @@index([site, propertyId, kind])
 }

@@ -1,4 +1,6 @@
 import { db, site } from "@/lib/db";
+import { OfficeMap } from "@/components/listing-map";
+import { brand as brandInfo } from "@/lib/brand";
 import { photos } from "@/lib/data";
 import { Inquiry } from "@/components/forms";
 import Link from "next/link";
@@ -318,6 +320,12 @@ export default async function AboutPage() {
       )}
 
       {/* Contact */}
+      <Band title="Visit Our Office" tag="Location" cream id="office">
+        {(() => {
+          const b = brandInfo();
+          return <OfficeMap lat={b.lat} lng={b.lng} name={b.advertisedName || b.tradingName} address={b.address} />;
+        })()}
+      </Band>
       <Band title="Contact Us" tag="Get in Touch" id="contact">
         <div className="panel">
           <h3>{brand?.name || "Harbour"}</h3>

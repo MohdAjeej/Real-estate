@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { AdminModule } from "./admin";
 import { useRouter } from "next/navigation";
 import {
   BarChart,
@@ -91,7 +92,9 @@ export function Board({ data }: { data: Row }) {
       ? ["Properties", "Leads", "Pipeline", "Tasks", "Appointments", "Deals"]
       : ["Progress", "Appointments"]),
     ...(a.admin ? ["Team", "Audit", "Integrations", "Settings"] : []),
-    ...(a.marketing ? ["Content", "Campaigns"] : []),
+    ...(a.admin ? ["Data Sources", "Mortgage", "Compliance", "Health"] : []),
+    ...(a.crm ? ["Virtual Tours"] : []),
+    ...(a.marketing ? ["Content", "Campaigns", "Brochures"] : []),
     "Saved",
     "Compare",
     "Searches",
@@ -978,6 +981,9 @@ export function Board({ data }: { data: Row }) {
               </small>
             </article>
           ))}
+        {["Data Sources", "Mortgage", "Compliance", "Health", "Virtual Tours", "Brochures"].includes(tab) && (
+          <AdminModule name={tab} properties={inventory} />
+        )}
         {tab === "Integrations" &&
           Object.entries(integrations).map(([k, v]) => (
             <div className="record" key={k}>

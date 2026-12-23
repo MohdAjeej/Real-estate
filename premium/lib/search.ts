@@ -17,6 +17,7 @@ export function where(q: Record<string, string>): Prisma.PropertyWhereInput {
   for (const k of ["luxury", "featured", "garage", "basement", "furnished"])
     if (q[k]) filters.push({ [k]: true });
   if (q.open) filters.push({ openAt: { gte: new Date() } });
+  if (q.new) filters.push({ created: { gte: new Date(Date.now() - 7 * 86400000) } });
   if (q.amenities)
     filters.push({
       amenities: { hasEvery: q.amenities.split(",").map((x) => x.trim()) },

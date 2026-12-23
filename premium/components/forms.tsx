@@ -6,6 +6,7 @@ import { intake, estimate, policy } from "@/lib/rules";
 import { request, useNotice } from "./site";
 import { money, types, cities } from "@/lib/data";
 import { Button } from "./ui/button";
+import { MortgageCalculator } from "./mortgage";
 export function Inquiry({
   kind = "Buyer",
   propertyId,
@@ -231,7 +232,22 @@ export function Newsletter({
     </form>
   );
 }
+/**
+ * Mortgage tools (Bank of Canada reference rates, CMHC insurance, all payment
+ * frequencies, amortization) followed by the original investment estimator.
+ */
 export function Calculator({ price = 850000 }: { price?: number }) {
+  return (
+    <>
+      <MortgageCalculator price={price} />
+      <details className="mt-10">
+        <summary className="text-xl font-serif">Investment and rental cash-flow estimate</summary>
+        <InvestmentCalculator price={price} />
+      </details>
+    </>
+  );
+}
+export function InvestmentCalculator({ price = 850000 }: { price?: number }) {
   const [v, set] = useState([
       price,
       Math.round(price * 0.2),

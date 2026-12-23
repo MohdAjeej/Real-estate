@@ -2,7 +2,8 @@ import "dotenv/config";
 import { Queue, Worker } from "bullmq";
 import { site, db, origin } from "./lib/db";
 import { mail } from "./lib/security";
-import { syncFeed } from "./lib/jobs";
+import { syncAll } from "./lib/feeds";
+import { syncRates } from "./lib/rates";
 const url = new URL(process.env.REDIS_URL || "redis://localhost:6379");
 const connection = {
   host: url.hostname,
@@ -16,7 +17,8 @@ const q = new Queue(name, { connection });
 const worker = new Worker(
   name,
   async (job) => {
-    if (job.name === "feed") return syncFeed();
+    if (job.name === "feed") return syncAll("Scheduled");
+    if (job.name === "rates") return syncRates(4);
     const rows = await db.delivery.findMany({
       where: { site, state: "Pending", due: { lte: new Date() } },
       take: 100,
@@ -97,7 +99,14 @@ q.upsertJobScheduler(
   { every: 60000 },
   { name: "send", opts: { removeOnComplete: 30, removeOnFail: 30 } },
 );
-if (process.env.FEED_APPROVED === "yes")
+// Bank of Canada publishes these series weekly; check every 6 hours.
+q.upsertJobScheduler(
+  "boc-rates",
+  { every: 6 * 3600000 },
+  { name: "rates", opts: { removeOnComplete: 30, removeOnFail: 30 } },
+);
+// syncAll() runs only the sources whose credentials and approval flags are set.
+if (["FEED_APPROVED", "DDF_APPROVED", "PROPTX_IDX_APPROVED", "PROPTX_VOW_APPROVED"].some((k) => process.env[k] === "yes"))
   q.upsertJobScheduler(
     "inventory",
     { every: 3600000 },

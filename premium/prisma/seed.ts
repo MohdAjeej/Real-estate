@@ -2,6 +2,9 @@ import "dotenv/config";
 import { db, site } from "../lib/db";
 import { cities, types, slug, photos } from "../lib/data";
 import { hash } from "bcryptjs";
+import { ensureSources } from "../lib/feeds";
+import { ensureChecklist } from "../lib/compliance";
+import { ensureCompanyBrochure } from "../lib/brochures";
 async function seed() {
   await db.brokerage.upsert({
     where: { key: site },
@@ -45,6 +48,9 @@ async function seed() {
       update: {},
     });
   }
+  await ensureSources();
+  await ensureChecklist();
+  await ensureCompanyBrochure();
   if (process.env.DEMO_MODE !== "true") return;
   for (const [i, pic] of [5, 6, 0, 3, 7, 13, 4, 9, 1, 10, 2, 12].entries()) {
     const reference = "EXAMPLE-" + i,

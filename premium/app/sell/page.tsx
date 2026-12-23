@@ -1,5 +1,6 @@
-import { db, site, visible } from "@/lib/db";
-import { photos, money, slug } from "@/lib/data";
+import { db, visible } from "@/lib/db";
+import { ListingMap } from "@/components/listing-map";
+import { photos, money } from "@/lib/data";
 import { Inquiry } from "@/components/forms";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -116,6 +117,12 @@ export default async function SellPage() {
       </Band>
 
       {/* Why Sell With Us */}
+      <Band title="What's on the Market Near You" tag="Local Competition" id="map">
+        <p>
+          Active listings currently for sale nearby. Sold prices are shared during your private evaluation, using only sales we are authorized to disclose.
+        </p>
+        <ListingMap query={{ purpose: "Buy", status: "Active" }} height={420} label="Active listings map" />
+      </Band>
       <Band title="Why Sell With Us" tag="Our Approach" cream>
         <div className="cards">
           <ServiceCard

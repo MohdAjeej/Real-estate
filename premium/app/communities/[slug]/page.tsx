@@ -1,4 +1,5 @@
 import { db, visible } from "@/lib/db";
+import { CommunityMap, ListingMap } from "@/components/listing-map";
 import { cities, slug as makeSlug, photos, money } from "@/lib/data";
 import { search } from "@/lib/search";
 import { Cards } from "@/components/market";
@@ -172,6 +173,11 @@ export default async function CommunityPage({ params }: Props) {
       )}
 
       {/* Lifestyle & Amenities */}
+      <Band title={`${city} on the Map`} tag="Boundaries & Amenities" id="map">
+        <CommunityMap focus={city} />
+        <h3 className="pt-8">Listings in {city}</h3>
+        <ListingMap query={{ city }} height={420} label={"Listings in " + city} emptyText={"No listings with a published location in " + city + " yet."} />
+      </Band>
       <Band title={`Living in ${city}`} tag="Lifestyle & Amenities" cream>
         <div className="cards">
           <article className="panel">
