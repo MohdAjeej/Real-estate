@@ -73,12 +73,41 @@ header .about-menu a:last-child:hover {background: var(--royal)}
 .about-pages .fields :is(input:not([type=checkbox]),select) {height: 48px; margin: 6px 0 0; padding-block: 8px}
 .about-pages form.panel .btn {width: 100%}
 .about-pages .fields input[type=datetime-local] {max-width: 100%}
-.guide-intro {padding: clamp(24px, 3vw, 44px); background: var(--mist); border-radius: var(--radius)}
-.guide-intro .tools {align-items: stretch; flex-direction: column; text-align: center}
-.guide-index ol {list-style: none; counter-reset: topic; padding: 0; margin: 24px 0}
-.guide-index li {display: block; position: relative; border-top: 1px solid var(--line); padding: 16px 0 16px 42px}
-.guide-index li::before {position: absolute; left: 0; counter-increment: topic; content: counter(topic, decimal-leading-zero); color: var(--royal); font-weight: 600}
-.guide-index .underline {color: var(--royal)}
+.guide-layout, .guide-support .wrap {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--gutter)}
+.guide-layout {align-items: start; padding-block: var(--space)}
+.guide-page h1 {font-size: clamp(36px, 4.6vw, 66px); text-wrap: wrap}
+.guide-page h2 {font-size: clamp(25px, 2.1vw, 32px)}
+.guide-page p {margin: 12px 0 0}
+.guide-intro .lead {margin-top: 22px; color: var(--ink)}
+.guide-page :is(.btn, .outline-btn, .more) {display: flex; align-items: center; justify-content: center; width: fit-content; gap: 9px; text-align: center}
+.guide-intro .btn {margin: 28px 0 18px}
+.guide-index {padding: clamp(20px, 2.8vw, 40px); background: var(--mist); border-radius: var(--radius)}
+.guide-index h2, .guide-index span {display: flex; align-items: center; gap: 10px}
+.guide-index svg {color: var(--royal); flex: none}
+.guide-index p {font-size: 15px; line-height: 1.55}
+.guide-index ol {list-style: none; padding: 0; margin: 22px 0 0}
+.guide-index li {border-top: 1px solid #d7dfeb}
+.guide-index a {display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; padding: 17px 0; color: var(--deep)}
+.guide-index li:last-child a {padding-bottom: 0}
+.guide-index a:hover strong {color: var(--royal); text-decoration: underline; text-underline-offset: 4px}
+.guide-index span {gap: 4px; font-size: 13px; font-weight: 600; color: var(--royal)}
+.guide-index a p {grid-column: 1/-1; margin: 0}
+.guide-support {border-top: 1px solid var(--line)}
+.guide-support .wrap {padding-block: clamp(36px, 4vw, 64px)}
+.guide-support section {display: flex; flex-direction: column; align-items: start; gap: 0}
+.guide-support p {margin-bottom: 22px}
+.guide-support .outline-btn {margin-top: auto}
+@media (max-width: 900px) {
+  .guide-layout, .guide-support .wrap {grid-template-columns: minmax(0,1fr); gap: 34px}
+  .guide-page .wrap {max-width: 680px}
+  .guide-page .eyebrow {letter-spacing: .06em}
+  .guide-support section + section {border-top: 1px solid var(--line); padding-top: 30px}
+}
+@media (max-width: 480px) {
+  .guide-page :is(.btn, .outline-btn) {width: 100%; padding-inline: 10px}
+  .guide-index a {display: flex; flex-direction: column; gap: 5px}
+  .guide-index span {order: 1; margin-top: 4px}
+}
 .journal-page {padding-block: var(--space)}
 .journal-page .articles {display: block; margin-top: 32px}
 .journal-page .articles > article {display: block; border-top: 1px solid var(--line); padding-block: 36px}
