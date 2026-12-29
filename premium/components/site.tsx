@@ -212,16 +212,11 @@ export function Header({ brand, office, user }: { brand: string; office: Pick<Br
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, [route]);
-  const [first, ...rest] = brand.split(" ");
   return (
     <header>
       <div className="wrap between">
         <Link href="/" className="brand" aria-label={brand + " home"}>
           <img src={office.logo} width={863} height={586} alt="RE/MAX Gold" />
-          <span>
-            <b>{first} {rest.join(" ")}</b>
-            <small>{office.advertisedName}</small>
-          </span>
         </Link>
         <nav className={mobile ? "expanded" : ""} aria-label="Main">
           {links.map((label) => {
