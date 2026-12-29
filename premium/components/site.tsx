@@ -197,7 +197,7 @@ const menus: Record<string, string[][]> = {
   ],
 };
 const links = ["Home", "Buy", "Sell", "Rent", "Communities", "About", "Brochure", "Contact"];
-export function Header({ brand, office, user }: { brand: string; office: Pick<Brand, "mobile" | "logo" | "advertisedName">; user: boolean }) {
+export function Header({ office, user }: { office: Pick<Brand, "mobile" | "logo">; user: boolean }) {
   const [open, set] = useState(""),
     [mobile, menu] = useState(false);
   const route = usePathname();
@@ -215,8 +215,9 @@ export function Header({ brand, office, user }: { brand: string; office: Pick<Br
   return (
     <header>
       <div className="wrap between">
-        <Link href="/" className="brand" aria-label={brand + " home"}>
+        <Link href="/" className="brand" aria-label="Suman Homes home">
           <img src={office.logo} width={863} height={586} alt="RE/MAX Gold" />
+          <b className="brand-name">Suman <span>Homes</span></b>
         </Link>
         <nav className={mobile ? "expanded" : ""} aria-label="Main">
           {links.map((label) => {

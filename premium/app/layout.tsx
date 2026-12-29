@@ -85,8 +85,7 @@ export default async function Layout({
         <Client key={user?.id || "guest"} brand={name}>
           <Header
             user={!!user}
-            brand={name}
-            office={{ mobile: office.mobile, logo: office.logo, advertisedName: office.advertisedName }}
+            office={{ mobile: office.mobile, logo: office.logo }}
           />
           <main>{children}</main>
           <footer>

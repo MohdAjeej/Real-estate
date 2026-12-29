@@ -77,11 +77,16 @@ header > .between {width: min(95%, 1520px); height: var(--head); gap: 16px}
   header {animation: settle linear both; animation-timeline: scroll(); animation-range: 0 90px}
   @keyframes settle {from {box-shadow: 0 0 0 #071d4900} to {box-shadow: 0 8px 30px #071d4914}}
 }
-.brand {gap: 12px; color: var(--deep); letter-spacing: 0}
-.brand img {width: auto; height: 46px}
-.brand span {display: grid; gap: 3px; padding: 0; border: 0}
-.brand b {color: var(--deep); font: 600 22px/1 var(--display); letter-spacing: -.01em}
-.brand small {color: var(--muted); font: 500 11px/1.2 var(--font); white-space: nowrap}
+.brand {display: inline-flex; align-items: center; gap: 14px; color: var(--deep); letter-spacing: 0}
+.brand img {width: auto; height: 46px; flex: none}
+.brand .brand-name {
+  padding: 5px 0 5px 14px;
+  border-left: 1px solid #d3dae6;
+  font: 600 clamp(23px, 1.8vw, 28px)/1.1 var(--display);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.brand-name span {padding: 0; border: 0; color: var(--royal)}
 header nav {gap: clamp(4px, .7vw, 14px)}
 header nav .nav-link {position: relative; padding: 12px 4px; border: 0; font-weight: 500; white-space: nowrap}
 header nav .nav-link::after {position: absolute; inset: auto 4px 5px; height: 2px; border-radius: 2px; background: var(--red); content: ""; transform: scaleX(0); transform-origin: left; transition: transform .25s}
@@ -102,8 +107,6 @@ header nav .dropdown-toggle[aria-expanded=true] svg {transform: rotate(180deg)}
 @media (min-width: 1281px) and (max-width: 1500px) {
   header {font-size: 14.5px}
   .header-actions {gap: 12px}
-  .brand b {font-size: 20px}
-  .brand small {font-size: 10.5px}
 }
 @media (max-width: 1280px) {
   header nav.expanded {top: 100%; right: 2.5%; display: grid; gap: 2px; width: min(400px, 95vw); max-height: calc(100dvh - var(--head) - 12px); padding: 14px 22px 22px; border-radius: 0 0 var(--radius) var(--radius)}
@@ -412,8 +415,6 @@ main:has(> .hero) {
   .hero .filter-control {padding-inline: 12px 24px}
 }
 @media (max-width: 370px) {
-  body:has(main > .hero) header .brand b {font-size: 14px}
-  body:has(main > .hero) header .brand img {height: 24px}
   main:has(> .hero) + footer .footer-main {grid-template-columns: minmax(0, 1fr)}
   main:has(> .hero) .filter-control {padding-inline: 10px 24px}
   .hero .filter-control svg {display: none}
@@ -528,10 +529,9 @@ footer .footer-legal {margin-top: 0; padding: 26px 0 34px; border-color: #ffffff
 @media (max-width: 720px) {
   :root {--head: 66px}
   header > .between {width: 92%; gap: 8px}
-  .brand {gap: 9px}
-  .brand img {height: 34px}
-  .brand b {font-size: 18px}
-  .brand small {max-width: 118px; font-size: 10px; white-space: normal}
+  .brand {gap: 8px}
+  .brand img {height: clamp(30px, 8.5vw, 38px)}
+  .brand .brand-name {font-size: clamp(17px, 4.7vw, 22px); padding-left: 8px}
   .header-actions .saved {display: none}
   .call-broker span, .header-actions a.desktop {display: none}
   .header-actions {gap: 2px}
@@ -577,10 +577,8 @@ footer .footer-legal {margin-top: 0; padding: 26px 0 34px; border-color: #ffffff
   .stack .property {display: flex}
 }
 @media (max-width: 370px) {
-  .brand small {display: none}
-  .brand {gap: 7px}
-  .brand img {height: 28px}
-  .brand b {font-size: 16px}
+  .brand .brand-name {line-height: 1; padding-block: 1px}
+  .brand-name span {display: block}
   .filters {grid-template-columns: 1fr}
   .filter-control {padding: 0 8px; font-size: 14px}
 }
