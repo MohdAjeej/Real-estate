@@ -12,9 +12,9 @@ const guide = "https://infoguide.reco.on.ca/";
 export default function RecoGuide() {
   const b = brand();
   return (
-    <div>
-      <section className="band cream">
-        <div className="wrap max-w-4xl">
+    <div className="about-pages guide-page">
+      <div className="wrap page-columns">
+        <section className="guide-intro">
           <div className="eyebrow">Consumer information</div>
           <h1>RECO Information Guide</h1>
           <p>
@@ -26,12 +26,10 @@ export default function RecoGuide() {
             <a className="btn" href={guide} target="_blank" rel="noopener">Read the RECO Information Guide ↗</a>
             <a className="outline-btn" href="https://www.reco.on.ca/" target="_blank" rel="noopener">Visit reco.on.ca ↗</a>
           </div>
-        </div>
-      </section>
-      <section className="band">
-        <div className="wrap max-w-4xl">
+        </section>
+        <section className="guide-index">
           <h2>What the guide covers</h2>
-          <ul className="list-disc pl-6 leading-8 text-[#4a5568]">
+          <ol>
             <li>The difference between being a <b>client</b> and a <b>self-represented party</b>, and what that means for the services you receive.</li>
             <li>Representation agreements (buyer and seller), and what must be in them.</li>
             <li>Multiple representation: when one brokerage represents more than one party in a trade.</li>
@@ -39,7 +37,7 @@ export default function RecoGuide() {
             <li>Commissions and how they are agreed.</li>
             <li>Deposits, trust accounts and the RECO Insurance Program.</li>
             <li>How to check a registrant&apos;s registration, and how to raise a concern with RECO.</li>
-          </ul>
+          </ol>
           <p>
             This page summarises the topics in the guide for convenience only. The official RECO Information Guide at{" "}
             <a className="underline" href={guide} target="_blank" rel="noopener">infoguide.reco.on.ca</a> is the authoritative version.
@@ -56,8 +54,8 @@ export default function RecoGuide() {
               Questions about the guide or how we work? <Link className="underline" href="/contact">Contact us</Link>. We&apos;ll go through it with you before you sign anything.
             </p>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

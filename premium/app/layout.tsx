@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./design.css";
+import "./about-pages.css";
 import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import type { Metadata } from "next";
 import { Header, Client } from "@/components/site";

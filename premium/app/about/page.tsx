@@ -1,9 +1,8 @@
-import Image from "next/image";
 import { db, site } from "@/lib/db";
 import { OfficeMap } from "@/components/listing-map";
-import { brand as brandInfo } from "@/lib/brand";
-import { BrokerCard, BrokerageBlock, MeetBroker } from "@/components/broker";
-import { photos } from "@/lib/data";
+import { brand as brandInfo, tel } from "@/lib/brand";
+import { BrokerCard, BrokerageBlock, Portrait } from "@/components/broker";
+import { ArrowDown, Phone } from "lucide-react";
 import { Inquiry } from "@/components/forms";
 import Link from "next/link";
 import { Metadata } from "next";
@@ -62,31 +61,33 @@ export default async function AboutPage() {
   });
 
   return (
-    <>
-      {/* Hero Section */}
-      <section className="cover">
-        <Image fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 100vw, 56vw" src={photos(4)} alt="" />
-        <div className="wrap">
-          <div className="eyebrow">About {b.tradingName}</div>
-          <h1>Real estate guidance from {b.broker}</h1>
-          <p className="lead">
-            {b.years} years of real estate experience, based in Brampton with {b.advertisedName}.
-          </p>
-          <div className="tools">
-            <Link href="/consultation" className="btn">
-              Book a Consultation
-            </Link>
-            <Link href="#contact" className="outline-btn">
-              Contact {b.broker}
-            </Link>
+    <div className="about-pages about-story">
+      <section className="profile-hero" id="meet-suman">
+        <div className="wrap profile-grid">
+          <div className="profile-copy">
+            <div className="eyebrow">About {b.tradingName}</div>
+            <h1>Meet {b.broker}</h1>
+            <p className="profile-role">{b.designation} <span>{b.advertisedName}</span></p>
+            <p className="lead">
+              With {b.years} years of real estate experience, Suman helps buyers and sellers
+              navigate Brampton and the Greater Toronto Area. He combines local market knowledge
+              with a practical plan for pricing, marketing and negotiating your next move.
+            </p>
+            <div className="tools">
+              <Link href="/consultation" className="btn">Book a consultation</Link>
+              <a className="outline-btn" href={tel(b.mobile)}><Phone size={17} /> Speak with Suman</a>
+            </div>
+            <div className="profile-links">
+              <Link href="#profile">Learn more <ArrowDown size={16} /></Link>
+              <Link href="#contact">Contact {b.broker} <ArrowDown size={16} /></Link>
+            </div>
           </div>
+          <Portrait caption={false} />
         </div>
       </section>
 
-      <MeetBroker />
-
       {/* What Suman helps with */}
-      <Band title="How Suman Can Help" tag="Professional services" cream id="profile">
+      <Band title="How Suman can help" tag="Working together" id="profile">
         <div className="cards">
           <ValueCard
             title="Buying a home"
@@ -107,12 +108,12 @@ export default async function AboutPage() {
       </Band>
 
       {/* Brokerage */}
-      <Band title="RE/MAX Gold" tag="Brokerage affiliation" id="brokerage">
+      <Band title="RE/MAX Gold" tag="Our brokerage" cream id="brokerage">
         <BrokerageBlock />
       </Band>
 
       {/* Services */}
-      <Band title="What We Offer" tag="Our Services" cream id="services">
+      <Band title="Explore our services" tag="Brampton and the GTA" id="services">
         <div className="cards">
           <article className="panel">
             <h3>Residential Property Buying</h3>
@@ -181,7 +182,7 @@ export default async function AboutPage() {
       </Band>
 
       {/* Technology */}
-      <Band title="Our Technology" tag="Innovation" id="technology">
+      <Band title="Tools for your search" tag="Online services" cream id="technology">
         <p>
           We leverage modern technology to enhance the real estate experience and provide
           valuable tools for property discovery and decision-making.
@@ -258,7 +259,7 @@ export default async function AboutPage() {
       </Band>
 
       {/* FAQ */}
-      <Band title="Frequently Asked Questions" tag="Common Questions">
+      <Band title="Frequently asked questions" tag="Getting started" id="questions">
         <details>
           <summary>Which locations does your platform cover?</summary>
           <p>
@@ -303,6 +304,6 @@ export default async function AboutPage() {
           </p>
         </details>
       </Band>
-    </>
+    </div>
   );
 }

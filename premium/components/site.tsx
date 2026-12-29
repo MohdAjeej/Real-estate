@@ -4,6 +4,10 @@ import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   ChevronDown,
+  UsersRound,
+  BookOpen,
+  FileText,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Menu,
@@ -197,6 +201,13 @@ const menus: Record<string, string[][]> = {
   ],
 };
 const links = ["Home", "Buy", "Sell", "Rent", "Communities", "About", "Brochure", "Contact"];
+const aboutIcons: Record<string, typeof UserRound> = {
+  about: UserRound,
+  agents: UsersRound,
+  blog: BookOpen,
+  "resources/reco-information-guide": FileText,
+  consultation: CalendarDays,
+};
 export function Header({ office, user }: { office: Pick<Brand, "mobile" | "logo">; user: boolean }) {
   const [open, set] = useState(""),
     [mobile, menu] = useState(false);
@@ -252,12 +263,17 @@ export function Header({ office, user }: { office: Pick<Brand, "mobile" | "logo"
                   </button>
                 )}
                 {items && open === label && (
-                  <div className="dropdown">
-                    {items.map(([t, url]) => (
-                      <Link href={"/" + url} key={t} onClick={() => menu(false)}>
-                        {t}
-                      </Link>
-                    ))}
+                  <div className={label === "About" ? "dropdown about-menu" : "dropdown"}>
+                    {items.map(([t, url]) => {
+                      const Icon = label === "About" && aboutIcons[url];
+                      return (
+                        <Link href={"/" + url} key={t} onClick={() => menu(false)}
+                          aria-current={route === "/" + url ? "page" : undefined}>
+                          {Icon && <Icon size={18} aria-hidden="true" />}
+                          {t}
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>

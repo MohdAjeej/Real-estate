@@ -10,7 +10,7 @@ import {
   Filters,
 } from "@/components/market";
 import { Hero } from "@/components/site";
-import { BrokerCard, FreeServices } from "@/components/broker";
+import { BrokerCard, FreeServices, Portrait, ContactList } from "@/components/broker";
 import Image from "next/image";
 import { brand } from "@/lib/brand";
 import { HomeFilm } from "@/components/home-film";
@@ -917,6 +917,59 @@ export default async function Page({ params, searchParams }: Props) {
     },
     orderBy: { updated: "desc" },
   });
+  if (key === "agents") {
+    const b = brand();
+    return (
+      <div className="about-pages agent-directory">
+        <section className="wrap profile-grid">
+          <Portrait caption={false} />
+          <div className="profile-copy">
+            <div className="eyebrow">{b.tradingName} · Brampton</div>
+            <h1>Our agents</h1>
+            <h2>{b.broker}</h2>
+            <p className="profile-role">{b.designation} <span>{b.advertisedName}</span></p>
+            <ContactList />
+            <div className="tools">
+              <Link href="/consultation" className="btn">Book a consultation</Link>
+              <Link href="/about" className="outline-btn">About Suman</Link>
+            </div>
+          </div>
+        </section>
+        <section className="band cream">
+          <div className="wrap">
+            <h2>Find an agent</h2>
+            <Agents />
+          </div>
+        </section>
+      </div>
+    );
+  }
+  if (key === "blog") {
+    return (
+      <div className="about-pages journal-page wrap">
+        <div className="eyebrow">{brand().tradingName} · Brampton and the GTA</div>
+        <h1>The journal</h1>
+        <Articles rows={content} />
+      </div>
+    );
+  }
+  if (key === "consultation") {
+    return (
+      <div className="about-pages booking-page">
+        <div className="wrap page-columns">
+          <div>
+            <div className="eyebrow">Talk with {brand().broker}</div>
+            <h1>{titles[key]}</h1>
+            {content[0]?.title && content[0].title !== titles[key] && <h2>{content[0].title}</h2>}
+            <p className="lead">{content[0]?.body || "Tell us about your plans for buying, selling or renting. Choose a preferred time and we’ll contact you to confirm your appointment."}</p>
+            <Image src={photos(6)} width={1150} height={863} alt="" sizes="(max-width: 900px) 90vw, 38vw" />
+            <Link href="/calculator" className="more">Calculate costs →</Link>
+          </div>
+          <Inquiry kind={kind[key]} address={q.q} defaults={q} />
+        </div>
+      </div>
+    );
+  }
   const copy: Query = {
     buy: "Start with your monthly budget. Check financing, compare recent sales and ask to review disclosures before making an offer.",
     sell: "Request a pricing review. Plan photography, presentation, publication and a showing schedule with an agent.",
@@ -939,8 +992,6 @@ export default async function Page({ params, searchParams }: Props) {
       <div className="wrap band">
         {key === "calculator" ? (
           <Calculator />
-        ) : key === "agents" ? (
-          <Agents />
         ) : city ? (
           <>
             <p>{content[0]?.body || cities[city]}</p>
@@ -952,9 +1003,9 @@ export default async function Page({ params, searchParams }: Props) {
           </>
         ) : key === "communities" ? (
           <Locations all />
-        ) : ["insights", "blog"].includes(key) ? (
+        ) : key === "insights" ? (
           <>
-            {key === "insights" && <Market />}
+            <Market />
             <Articles rows={content} />
           </>
         ) : (
