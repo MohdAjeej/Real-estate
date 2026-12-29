@@ -292,7 +292,7 @@ export function MapExplorer({ initial }: { initial: Record<string, string> }) {
           )}
           {drawing && <div className="map-hint">Click to add points. Double-click to finish the boundary.</div>}
           {moved && !auto && !polygon && (
-            <button type="button" className="gold search-area" onClick={() => { setApplied(bounds); setMoved(false); setPage(1); }}>
+            <button type="button" className="cta search-area" onClick={() => { setApplied(bounds); setMoved(false); setPage(1); }}>
               <LocateFixed size={16} /> Search this area
             </button>
           )}

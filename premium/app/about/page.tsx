@@ -1,22 +1,24 @@
+import Image from "next/image";
 import { db, site } from "@/lib/db";
 import { OfficeMap } from "@/components/listing-map";
 import { brand as brandInfo } from "@/lib/brand";
+import { BrokerCard, BrokerageBlock, MeetBroker } from "@/components/broker";
 import { photos } from "@/lib/data";
 import { Inquiry } from "@/components/forms";
 import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Harbour | Your Real Estate Technology Partner",
+  title: "About Suman Karki, Real Estate Broker in Brampton",
   description:
-    "Learn about Harbour - a modern real estate platform combining market insights, innovative technology, and personalized services for Toronto and GTA property discovery.",
+    "Meet Suman Karki, a Brampton real estate broker with 15 years of experience and RE/MAX Gold Realty Inc., Brokerage. Buying, selling and home valuation support.",
   alternates: { canonical: "/about" },
 };
 
 function Band({
   title,
   children,
-  tag = "Harbour",
+  tag,
   cream = false,
   id,
 }: {
@@ -29,7 +31,7 @@ function Band({
   return (
     <section className={"band " + (cream ? "cream" : "")} id={id}>
       <div className="wrap">
-        <div className="eyebrow">{tag}</div>
+        {tag && <div className="eyebrow">{tag}</div>}
         <h2>{title}</h2>
         {children}
       </div>
@@ -47,11 +49,7 @@ function ValueCard({ title, desc }: { title: string; desc: string }) {
 }
 
 export default async function AboutPage() {
-  const brand = await db.brokerage.findUnique({
-    where: { key: site },
-    select: { name: true },
-  });
-
+  const b = brandInfo();
   const agents = await db.user.findMany({
     where: { site, role: "Agent", active: true },
     select: { name: true, profile: true, email: true },
@@ -67,89 +65,50 @@ export default async function AboutPage() {
     <>
       {/* Hero Section */}
       <section className="cover">
-        <img src={photos(4)} alt="About Harbour" />
+        <Image fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 100vw, 56vw" src={photos(4)} alt="" />
         <div className="wrap">
-          <div className="eyebrow">Harbour · About Us</div>
-          <h1>Real Estate Built Around People</h1>
+          <div className="eyebrow">About {b.tradingName}</div>
+          <h1>Real estate guidance from {b.broker}</h1>
           <p className="lead">
-            We believe every real estate journey deserves personalized attention, informed
-            decisions, transparent communication, and meaningful support. Our approach combines
-            local market knowledge with modern technology to simplify buying, selling, and
-            renting properties.
+            {b.years} years of real estate experience, based in Brampton with {b.advertisedName}.
           </p>
           <div className="tools">
-            <Link href="#team" className="btn">
-              Meet Our Team
+            <Link href="/consultation" className="btn">
+              Book a Consultation
             </Link>
             <Link href="#contact" className="outline-btn">
-              Get in Touch
+              Contact {b.broker}
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Who We Are */}
-      <Band title="Who We Are" tag="Our Story">
-        <p>
-          We are a modern real estate platform designed to connect people with property
-          opportunities that align with their needs and aspirations. By combining market
-          insights, innovative technology, and personalized real estate services, our platform
-          is designed to make property discovery and decision-making more convenient and
-          transparent.
-        </p>
-        <p>
-          Serving Toronto and the Greater Toronto Area, we provide access to residential and
-          rental properties while offering tools and resources that help customers explore
-          communities, understand market conditions, and make informed real estate decisions.
-        </p>
-      </Band>
+      <MeetBroker />
 
-      {/* Mission & Vision */}
-      <Band title="Our Mission" tag="Purpose & Vision" cream id="mission-vision">
-        <div className="panel">
-          <h3>Mission</h3>
-          <p>
-            To simplify the real estate journey by providing accessible property information,
-            intelligent search tools, transparent communication, and personalized assistance.
-          </p>
-        </div>
-        <div className="panel">
-          <h3>Vision</h3>
-          <p>
-            To create a trusted, technology-driven real estate experience that helps people
-            discover properties, explore communities, and make informed real estate decisions.
-          </p>
-        </div>
-      </Band>
-
-      {/* Core Values */}
-      <Band title="Our Core Values" tag="What Drives Us">
+      {/* What Suman helps with */}
+      <Band title="How Suman Can Help" tag="Professional services" cream id="profile">
         <div className="cards">
           <ValueCard
-            title="Integrity and Transparency"
-            desc="Honest communication, accurate information, and transparent processes throughout every real estate transaction."
+            title="Buying a home"
+            desc="Compare homes and neighbourhoods, arrange viewings and get guidance through the offer and closing."
           />
           <ValueCard
-            title="Customer-First Approach"
-            desc="Every decision and feature is designed around customer needs, preferences, and real estate goals."
+            title="Selling a home"
+            desc="Prepare, promote and sell with a plan that covers staging, photography, targeted marketing and negotiation."
           />
           <ValueCard
-            title="Innovation and Technology"
-            desc="Leveraging modern tools and intelligent systems to enhance property discovery and simplify complex processes."
-          />
-          <ValueCard
-            title="Professional Excellence"
-            desc="Commitment to professional standards, continuous learning, and delivering exceptional service quality."
-          />
-          <ValueCard
-            title="Local Market Understanding"
-            desc="Deep knowledge of Toronto and GTA communities, pricing trends, and neighbourhood characteristics."
-          />
-          <ValueCard
-            title="Long-Term Relationships"
-            desc="Building lasting connections with customers beyond individual transactions through ongoing support and guidance."
+            title="Home valuation and marketing"
+            desc="Get a no-obligation valuation based on comparable properties, with marketing suited to your home."
           />
         </div>
+        <p className="lead">
+          Personalized support means one point of contact, clear answers and advice that fits your goals. {b.promise}
+        </p>
+      </Band>
+
+      {/* Brokerage */}
+      <Band title="RE/MAX Gold" tag="Brokerage affiliation" id="brokerage">
+        <BrokerageBlock />
       </Band>
 
       {/* Services */}
@@ -166,8 +125,8 @@ export default async function AboutPage() {
           <article className="panel">
             <h3>Property Selling</h3>
             <p>
-              Professional home valuations, strategic pricing, property marketing, and expert
-              negotiation support for selling your property.
+              Home valuations, pricing advice, property marketing and negotiation support for
+              selling your property.
             </p>
             <Link href="/sell">Explore Selling Services →</Link>
           </article>
@@ -190,8 +149,7 @@ export default async function AboutPage() {
           <article className="panel">
             <h3>Pre-Construction Properties</h3>
             <p>
-              Access to new development projects, builder information, floor plans, and priority
-              registration opportunities.
+              Access to new development projects, builder information, floor plans, and registration information.
             </p>
             <Link href="/pre-construction">View Pre-Construction →</Link>
           </article>
@@ -214,7 +172,7 @@ export default async function AboutPage() {
           <article className="panel">
             <h3>Real Estate Consultation</h3>
             <p>
-              One-on-one consultations with experienced agents to discuss your property goals
+              One-on-one consultations with Suman to discuss your property goals
               and create a personalized strategy.
             </p>
             <Link href="/consultation">Book Consultation →</Link>
@@ -260,8 +218,7 @@ export default async function AboutPage() {
       {agents.length > 0 && (
         <Band title="Meet Our Team" tag="Real Estate Professionals" cream id="team">
           <p>
-            Our team of experienced real estate professionals is dedicated to helping you
-            achieve your property goals with personalized guidance and local market expertise.
+            Meet the real estate professionals who work with {b.tradingName}.
           </p>
           <div className="cards">
             {agents.map((agent) => (
@@ -278,36 +235,6 @@ export default async function AboutPage() {
         </Band>
       )}
 
-      {/* Why Choose Us */}
-      <Band title="Why Choose Harbour" tag="Our Strengths">
-        <div className="cards">
-          <ValueCard
-            title="Personalized Property Discovery"
-            desc="Tailored property recommendations based on your specific needs, budget, and lifestyle preferences."
-          />
-          <ValueCard
-            title="Convenient Digital Tools"
-            desc="User-friendly platform with advanced search, saved preferences, and instant property alerts."
-          />
-          <ValueCard
-            title="Transparent Information"
-            desc="Clear property details, market data, and pricing information to support informed decisions."
-          />
-          <ValueCard
-            title="Dedicated Assistance"
-            desc="Professional support from initial inquiry through closing, with responsive communication."
-          />
-          <ValueCard
-            title="Comprehensive Coverage"
-            desc="Extensive property listings across Toronto and all major GTA communities."
-          />
-          <ValueCard
-            title="Local Market Knowledge"
-            desc="Deep understanding of neighbourhood characteristics, pricing trends, and community features."
-          />
-        </div>
-      </Band>
-
       {/* Testimonials */}
       {testimonials.length > 0 && (
         <Band title="What Customers Say" tag="Testimonials" cream id="testimonials">
@@ -320,37 +247,22 @@ export default async function AboutPage() {
       )}
 
       {/* Contact */}
-      <Band title="Visit Our Office" tag="Location" cream id="office">
-        {(() => {
-          const b = brandInfo();
-          return <OfficeMap lat={b.lat} lng={b.lng} name={b.advertisedName || b.tradingName} address={b.address} />;
-        })()}
-      </Band>
-      <Band title="Contact Us" tag="Get in Touch" id="contact">
-        <div className="panel">
-          <h3>{brand?.name || "Harbour"}</h3>
-          <p>
-            Have questions about buying, selling, or renting a property? Our team is here to
-            help.
-          </p>
-          <div className="tools">
-            <Link href="/consultation" className="btn">
-              Book a Consultation
-            </Link>
-            <Link href="/properties" className="outline-btn">
-              Browse Properties
-            </Link>
-          </div>
+      <Band title="Contact Suman Karki" tag="Get in touch" id="contact">
+        <div className="duo form-duo">
+          <Inquiry kind="Consultation" />
+          <BrokerCard />
         </div>
-        <Inquiry kind="Consultation" />
+      </Band>
+      <Band title="Visit Our Office" tag="Location" cream id="office">
+        <OfficeMap lat={b.lat} lng={b.lng} name={b.advertisedName} address={b.address} />
       </Band>
 
       {/* FAQ */}
-      <Band title="Frequently Asked Questions" tag="Common Questions" cream>
+      <Band title="Frequently Asked Questions" tag="Common Questions">
         <details>
           <summary>Which locations does your platform cover?</summary>
           <p>
-            We serve Toronto and the Greater Toronto Area including Mississauga, Brampton,
+            We focus on Brampton and also cover Toronto and the Greater Toronto Area, including Mississauga,
             Vaughan, Markham, Richmond Hill, Oakville, Burlington, Milton, and other GTA
             communities.
           </p>

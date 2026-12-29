@@ -10,13 +10,17 @@ import {
   Filters,
 } from "@/components/market";
 import { Hero } from "@/components/site";
+import { BrokerCard, FreeServices } from "@/components/broker";
+import Image from "next/image";
+import { brand } from "@/lib/brand";
 import { HomeFilm } from "@/components/home-film";
 import { HomeBrochure } from "@/components/home-brochure";
-import { ListingMap, PropertyLocationMap } from "@/components/listing-map";
+import { ListingMap, OfficeMap, PropertyLocationMap } from "@/components/listing-map";
 import { Calculator, Inquiry, Newsletter } from "@/components/forms";
 import { account, google } from "@/app/actions";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ArrowRight, Bath, BedDouble, CarFront, Maximize } from "lucide-react";
 import type { ReactNode } from "react";
 type Query = Record<string, string>;
 type Props = {
@@ -40,13 +44,22 @@ const titles: Query = {
   insights: "Market insights",
   calculator: "Mortgage & investment",
   agents: "Our agents",
-  about: "About Harbour",
+  about: "About Suman Karki",
   blog: "The journal",
   contact: "Contact us",
   consultation: "Book a consultation",
   privacy: "Privacy",
   terms: "Terms of use",
   login: "Sign in",
+};
+/** Page-specific search titles and descriptions; other pages use their heading. */
+const seo: Record<string, [string, string]> = {
+  valuation: ["Free Home Valuation Brampton", "Request a complimentary, no-obligation home valuation in Brampton from Suman Karki, Real Estate Broker with RE/MAX Gold Realty Inc., Brokerage."],
+  contact: ["Contact Suman Karki, Real Estate Broker in Brampton", "Call, email or visit Suman Karki at RE/MAX Gold Realty Inc., Brokerage, 2720 North Park Dr., Unit #20, Brampton."],
+  consultation: ["Book a Consultation with a Brampton Real Estate Broker", "Book a consultation with Suman Karki to discuss buying, selling or renting property in Brampton."],
+  properties: ["Homes for Sale in Brampton and the GTA", "Search homes for sale and rent in Brampton and across the Greater Toronto Area with SUMAN Homes."],
+  luxury: ["Luxury Homes in Brampton and the GTA", "Browse luxury homes in Brampton and the Greater Toronto Area with SUMAN Homes."],
+  insights: ["Brampton Real Estate Market Insights", "Read about the Brampton real estate market and view figures from our own active inventory."],
 };
 export async function generateMetadata({ params }: Props) {
   const path = (await params).path || [],
@@ -57,7 +70,8 @@ export async function generateMetadata({ params }: Props) {
       : null;
   const title = prop?.title || (id ? id.replaceAll("-", " ") : titles[key]);
   return {
-    title: title || "Greater Toronto Real Estate",
+    title: prop || id ? title : key ? seo[key]?.[0] || title : { absolute: "Suman Karki, Real Estate Broker in Brampton | SUMAN Homes" },
+    ...(!id && seo[key] ? { description: seo[key][1] } : {}),
     ...(prop?.demo || key === "login" ? { robots: { index: false } } : {}),
     alternates: { canonical: "/" + path.join("/") },
     ...(prop
@@ -71,7 +85,7 @@ export async function generateMetadata({ params }: Props) {
 function Band({
   title,
   children,
-  tag = "Harbour",
+  tag,
   link,
   cream = false,
 }: {
@@ -84,12 +98,12 @@ function Band({
   return (
     <section className={"band " + (cream ? "cream" : "")}>
       <div className="wrap">
-        <div className="eyebrow">{tag}</div>
+        {tag && <div className="eyebrow">{tag}</div>}
         <div className="between">
           <h2>{title}</h2>
           {link && (
             <Link className="more" href={link}>
-              View all →
+              View all <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
@@ -98,47 +112,57 @@ function Band({
     </section>
   );
 }
-function Cover({ title, img = 8 }: { title: string; img?: number }) {
+function Cover({ title, img = 8, lead }: { title: string; img?: number; lead?: string }) {
   return (
     <section className="cover">
-      <img src={photos(img)} alt="" />
+      <Image src={photos(img)} alt="" fill sizes="(max-width: 900px) 100vw, 56vw" loading="eager" fetchPriority="high" />
       <div className="wrap">
-        <div className="eyebrow">Harbour · Greater Toronto</div>
+        <div className="eyebrow">{brand().tradingName} · Brampton &amp; the GTA</div>
         <h1>{title}</h1>
+        {lead && <p className="lead">{lead}</p>}
       </div>
     </section>
   );
 }
-function Tiles({ links }: { links: string[][] }) {
-  return (
-    <div className="cards">
-      {links.map(([title, url, pic]) => (
-        <Link key={url} className="tile" href={url}>
-          <img loading="lazy" src={photos(+pic)} alt="" />
-          <h3>{title} →</h3>
-        </Link>
-      ))}
-    </div>
-  );
-}
 const services = [
-  ["Buy a home", "/buy", "6"],
-  ["Sell your home", "/sell", "3"],
-  ["Find a rental", "/rent", "13"],
+  ["Buy a Home", "/buy", "6", "Compare homes and plan your first viewing."],
+  ["Sell Your Home", "/sell", "1", "Set a price and prepare for showings."],
+  ["Rent a Property", "/rent", "13", "Explore rentals and prepare your application."],
 ];
 const choices = [
   ["Detached", "/properties?type=Detached", "5"],
   ["Condominiums", "/properties?type=Condo", "2"],
   ["Townhouses", "/properties?type=Townhouse", "10"],
 ];
+const area = (name: string) => "/properties?city=Brampton&q=" + encodeURIComponent(name);
+const places = [
+  ["Brampton", "/communities/brampton", "5"],
+  ["Toronto", "/communities/toronto", "8"],
+  ["Mississauga", "/communities/mississauga", "12"],
+  ["Castlemore", area("Castlemore"), "7"],
+  ["Credit Valley", area("Credit Valley"), "9"],
+  ["Springdale", area("Springdale"), "4"],
+  ["Mount Pleasant", area("Mount Pleasant"), "13"],
+  ["Heart Lake", area("Heart Lake"), "1"],
+  ["Bram West", area("Bram West"), "3"],
+];
 function Locations({ all = false }) {
   return (
     <>
-      <Tiles
-        links={Object.keys(cities)
-          .slice(0, 3)
-          .map((x, i) => [x, "/communities/" + slug(x), String([8, 12, 7][i])])}
-      />
+      <div className="places">
+        {places.map(([name, href, pic], index) => (
+          <Link key={name} href={href} className="tile">
+            <Image
+              fill
+              sizes={index === 0 ? "(max-width: 1100px) 90vw, 40vw" : "(max-width: 1100px) 45vw, 36vw"}
+              src={photos(+pic)}
+              alt=""
+            />
+            <h3>{name}</h3>
+          </Link>
+        ))}
+      </div>
+      <small className="block mt-4">Photographs are illustrative and do not show specific listings.</small>
       {all && (
         <div className="tools">
           {Object.keys(cities)
@@ -207,6 +231,7 @@ async function Agents() {
   );
 }
 async function Home() {
+  const b = brand();
   const content = await db.content.findMany({
     where: { site, published: true },
     orderBy: { updated: "desc" },
@@ -223,123 +248,234 @@ async function Home() {
   const inventory = await Promise.all(
     groups.map(async ([i, q, url]) => {
       const { rows } = await search(q, 3);
-      return { i, url, rows };
+      return { i, url, rows: rows.filter((property) => !property.demo) };
     }),
   );
+  const on = (i: number) => !hidden.includes(sections[i]);
   const list = (i: number) => {
     const g = inventory.find((x) => x.i === i)!;
-    return g.rows.length || i === 0 ? (
-      <Band
-        tag={i === 0 ? "Selected for you" : "Our collection"}
-        title={sections[i]}
-        link={g.url}
-      >
-        <Cards items={serialize(g.rows)} />
-      </Band>
+    if (!on(i)) return null;
+    if (g.rows.length)
+      return (
+        <Band title={sections[i]} link={g.url}>
+          <Cards items={serialize(g.rows)} />
+        </Band>
+      );
+    return i === 0 ? (
+      <section className="band slim cream">
+        <div className="wrap between">
+          <div>
+            <h2>{sections[i]}</h2>
+            <p>There are no featured homes right now. Tell Suman what you’re looking for.</p>
+          </div>
+          <div className="tools">
+            <Link href="/buy" className="btn">Request a shortlist</Link>
+            <Link href={g.url} className="outline-btn">View all</Link>
+          </div>
+        </div>
+      </section>
     ) : null;
   };
   const posts = (kind: string) =>
     content.filter((x) => x.kind === kind).slice(0, 3);
   return (
     <>
-      <Hero headline={hero?.title} image={hero?.image || undefined} />
-      {[
-        list(0),
-        list(1),
-        list(2),
-        <Band title="Find your kind of home" tag="Property types" cream>
-          <Tiles links={choices} />
-        </Band>,
-        <Band title="Explore the GTA" tag="Communities" link="/communities">
-          <Locations />
-        </Band>,
-        <Band title="Search by location" link="/properties/map">
-          <ListingMap height={460} label="Listings across the Greater Toronto Area" />
-        </Band>,
-        list(6),
-        list(7),
-        <Band title="Move on your terms" tag="Our services" cream>
-          <Tiles links={services} />
-          <HomeBrochure />
-        </Band>,
-        <Band title="Why Harbour">
-          <p>
-            Search on your own terms. Compare costs and trade-offs, then share
-            your plans with an agent when you’re ready.
-          </p>
-        </Band>,
-        <Band title="What might your home sell for?" link="/valuation" cream>
-          <p>Request a local pricing review based on comparable sales.</p>
-        </Band>,
-        <Band title="Our agents" link="/agents">
-          <Agents />
-        </Band>,
-        <Band title="Plan your budget" tag="Mortgage calculator" cream>
-          <Calculator />
-        </Band>,
-        <Band title="Market insights" link="/insights">
-          <Market />
-        </Band>,
-        posts("Testimonial").length ? (
-          <Band title="Client stories">
-            {posts("Testimonial").map((x) => (
-              <blockquote key={x.id}>
-                {x.body} — {x.title}
-              </blockquote>
+      <Hero
+        headline={hero?.title}
+        image={hero?.image || undefined}
+        office={{ broker: b.broker }}
+      />
+      {list(0)}
+      {list(1)}
+      {list(2)}
+      {on(8) && (
+        <Band title="Move on your terms">
+          <div className="journeys">
+            {services.map(([title, href, pic, copy], index) => (
+              <Link key={href} href={href}>
+                <div className="picture"><Image fill sizes="(max-width: 720px) 90vw, (max-width: 1600px) 29vw, 460px" src={photos(+pic)} alt="" /></div>
+                <h3><small>0{index + 1}</small>{title}<ArrowRight size={20} aria-hidden="true" /></h3>
+                <p>{copy}</p>
+              </Link>
             ))}
-          </Band>
-        ) : null,
-        <Band title="From the journal" link="/blog" cream>
-          <Articles rows={posts("Blog")} />
-        </Band>,
-        <Band title="Common questions">
-          {[
-            ...posts("FAQ"),
-            {
-              title: "How do I arrange a viewing?",
-              body: "Open a listing and request a time. An agent must confirm your appointment.",
-            },
-            {
-              title: "Where do prices come from?",
-              body: "Listings show the asking price supplied by the authorized source. Demo records are labelled and excluded from market figures.",
-            },
-          ].map((x, i) => (
-            <details key={i} className="py-5 border-b border-gray-300">
-              <summary>{x.title}</summary>
-              <p>{x.body}</p>
-            </details>
-          ))}
-        </Band>,
-        <Band title="Get market updates" cream>
-          <Newsletter
-            sms={
-              !!(
-                process.env.TWILIO_ACCOUNT_SID &&
-                process.env.TWILIO_AUTH_TOKEN &&
-                process.env.TWILIO_FROM
-              )
-            }
-            whatsapp={
-              !!(
-                process.env.TWILIO_ACCOUNT_SID &&
-                process.env.TWILIO_AUTH_TOKEN &&
-                process.env.TWILIO_WHATSAPP
-              )
-            }
-          />
-        </Band>,
-        <Band title="Let’s plan your next move">
-          <Link href="/consultation" className="btn mt-6">
-            Book a consultation →
-          </Link>
-        </Band>,
-      ].map((part, i) =>
-        hidden.includes(sections[i]) ? null : (
-          <div key={i}>
-            {i === 1 && <HomeFilm />}
-            {part}
           </div>
-        ),
+        </Band>
+      )}
+      {on(3) && (
+        <section className="band kinds-band">
+          <div className="wrap kinds">
+            <h2>Find your kind of home</h2>
+            <ul>
+              {choices.map(([title, url, pic]) => (
+                <li key={url}>
+                  <Link href={url}>
+                    <Image width={104} height={78} src={photos(+pic)} alt="" />
+                    {title}
+                    <ArrowRight size={20} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+      {on(4) && (
+        <Band title="Explore the GTA" link="/communities" cream>
+          <Locations />
+        </Band>
+      )}
+      {on(1) && <HomeFilm />}
+      {on(8) && <FreeServices />}
+      {on(10) && (
+        <section className="wrap valuation-split" aria-labelledby="home-valuation">
+          <div className="valuation-intro">
+            <div className="eyebrow">Home valuation</div>
+            <h2 id="home-valuation">What&apos;s Your Home Worth?</h2>
+            <p>Discover your property&apos;s estimated market value with a complimentary, no-obligation home valuation.</p>
+            <Image
+              className="valuation-photo"
+              src="/photos/web/0.jpg"
+              width={1800}
+              height={1200}
+              alt="Modern two-storey home with a terrace overlooking a pool"
+              sizes="(max-width: 900px) 90vw, (max-width: 1600px) 41vw, 660px"
+            />
+            <Link href="/valuation" className="more">More about home valuation <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className="valuation-form">
+            <Inquiry kind="Seller" defaults={{}} />
+          </div>
+        </section>
+      )}
+      {on(5) && (
+        <Band title="Search by location" link="/properties/map" cream>
+          <ListingMap height={460} label="Listings across the Greater Toronto Area" />
+        </Band>
+      )}
+      {list(6)}
+      {list(7)}
+      {on(8) && (
+        <section className="band">
+          <div className="wrap"><HomeBrochure /></div>
+        </section>
+      )}
+      {(on(9) || on(11) || on(13)) && (
+        <section className="band trio-band">
+          <div className="wrap trio">
+            {on(9) && (
+              <div>
+                <h2>Why SUMAN Homes</h2>
+                <p><b>{b.promise}</b></p>
+                <p>
+                  Search on your own terms. Compare costs and trade-offs, then share
+                  your plans with Suman when you’re ready.
+                </p>
+                <Link className="more" href="/about">About Suman <span aria-hidden="true">→</span></Link>
+              </div>
+            )}
+            {on(11) && (
+              <div>
+                <h2>Our agents</h2>
+                <Agents />
+                <Link className="more" href="/agents">View all <span aria-hidden="true">→</span></Link>
+              </div>
+            )}
+            {on(13) && (
+              <div>
+                <h2>Market insights</h2>
+                <Market />
+                <Link className="more" href="/insights">View all <span aria-hidden="true">→</span></Link>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+      {on(12) && (
+        <section className="band cream">
+          <div className="wrap">
+            <h2>Plan your budget</h2>
+            <p>Estimate payments, affordability and closing costs, and compare rates before you start viewing.</p>
+            <details className="fold">
+              <summary>Mortgage calculator</summary>
+              <Calculator />
+            </details>
+          </div>
+        </section>
+      )}
+      {on(14) && posts("Testimonial").length > 0 && (
+        <Band title="Client stories">
+          {posts("Testimonial").map((x) => (
+            <blockquote key={x.id}>
+              {x.body} — {x.title}
+            </blockquote>
+          ))}
+        </Band>
+      )}
+      {on(15) && (
+        <Band title="From the journal" link="/blog">
+          <Articles rows={posts("Blog")} />
+        </Band>
+      )}
+      {on(16) && (
+        <section className="band cream">
+          <div className="wrap faq">
+            <h2>Common questions</h2>
+            <div>
+              {[
+                ...posts("FAQ"),
+                {
+                  title: "How do I arrange a viewing?",
+                  body: "Open a listing and request a time. An agent must confirm your appointment.",
+                },
+                {
+                  title: "Where do prices come from?",
+                  body: "Listings show the asking price supplied by the authorized source. Demo records are labelled and excluded from market figures.",
+                },
+              ].map((x, i) => (
+                <details key={i}>
+                  <summary>{x.title}</summary>
+                  <p>{x.body}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+      {(on(17) || on(18)) && (
+        <section className="band">
+          <div className="wrap closing">
+            {on(18) && (
+              <div>
+                <h2>Let’s plan your next move</h2>
+                <div className="tools">
+                  <Link href="/consultation" className="btn">Book a consultation</Link>
+                  <Link href="/contact" className="outline-btn">Contact {b.broker}</Link>
+                </div>
+              </div>
+            )}
+            {on(17) && (
+              <div>
+                <h2>Get market updates</h2>
+                <Newsletter
+                  sms={
+                    !!(
+                      process.env.TWILIO_ACCOUNT_SID &&
+                      process.env.TWILIO_AUTH_TOKEN &&
+                      process.env.TWILIO_FROM
+                    )
+                  }
+                  whatsapp={
+                    !!(
+                      process.env.TWILIO_ACCOUNT_SID &&
+                      process.env.TWILIO_AUTH_TOKEN &&
+                      process.env.TWILIO_WHATSAPP
+                    )
+                  }
+                />
+              </div>
+            )}
+          </div>
+        </section>
       )}
     </>
   );
@@ -350,7 +486,7 @@ function Articles({
   rows: { title: string; body: string; image?: string | null }[];
 }) {
   return (
-    <div className="cards">
+    <div className="cards articles">
       {(rows.length
         ? rows
         : [
@@ -363,7 +499,7 @@ function Articles({
       ).map((x, i) => (
         <article key={i}>
           {x.image && (
-            <img className="w-full aspect-video mb-4" src={x.image} alt="" />
+            <img src={x.image} alt="" loading="lazy" />
           )}
           <h3>{x.title}</h3>
           <p className="whitespace-pre-line">{x.body}</p>
@@ -475,31 +611,40 @@ async function Property({ id }: { id: string }) {
           }}
         />
       )}
-      <div className="eyebrow">
-        {x.demo ? "Illustrative example · " : ""}
-        {x.type} · {x.status}
-      </div>
-      <div className="between">
-        <h1>{x.title}</h1>
-        <div className="tools">
-          <Save id={x.id} />
-          <Save kind="Compare" id={x.id} />
-          <Share />
+      <div className="listing-head">
+        <div>
+          <div className="eyebrow">
+            {x.demo ? "Illustrative example · " : ""}
+            {x.type} · {x.status}
+          </div>
+          <h1>{x.title}</h1>
+          <p>
+            {x.address}, {x.city}, ON {x.postal}
+          </p>
+        </div>
+        <div>
+          <strong className="listing-price">
+            {money(Number(x.price))}
+            {x.purpose === "Rent" ? "/mo" : ""}
+          </strong>
+          <div className="tools">
+            <Save id={x.id} />
+            <Save kind="Compare" id={x.id} />
+            <Share />
+          </div>
         </div>
       </div>
-      <p>
-        {x.address}, {x.city}, ON {x.postal} · {money(Number(x.price))}
-        {x.purpose === "Rent" ? "/mo" : ""}
-      </p>
       <Gallery photos={x.photos} title={x.title} />
-      <div className="duo">
+      <div className="duo listing-body">
         <div>
-          <h2>
-            {x.beds} beds · {x.baths} baths
-          </h2>
-          <p>
-            {x.size} ft² · {x.parking} parking · {x.amenities.join(" · ")}
-          </p>
+          <ul className="listing-facts">
+            <li><BedDouble size={22} aria-hidden="true" /><span><b>{x.beds}</b> beds</span></li>
+            <li><Bath size={22} aria-hidden="true" /><span><b>{x.baths}</b> baths</span></li>
+            <li><Maximize size={20} aria-hidden="true" /><span><b>{x.size.toLocaleString("en-CA")}</b> ft²</span></li>
+            <li><CarFront size={22} aria-hidden="true" /><span><b>{x.parking}</b> parking</span></li>
+          </ul>
+          <h2>About this home</h2>
+          {x.amenities.length > 0 && <p>{x.amenities.join(" · ")}</p>}
           <p>{x.description}</p>
           <p>
             Source {x.reference} · Updated{" "}
@@ -577,7 +722,7 @@ async function Property({ id }: { id: string }) {
               </Link>
             )}
           </div>
-          <h3 className="pt-6">Location &amp; neighbourhood</h3>
+          <h2 className="pt-6">Location &amp; neighbourhood</h2>
           <PropertyLocationMap id={x.id} price={Number(x.price)} purpose={x.purpose} />
         </div>
         {x.status === "Active" ? (
@@ -622,9 +767,12 @@ function Login({ q }: { q: Query }) {
     verify: "Verify email",
   }[mode as "login"];
   return (
-    <div className="cream band">
-      <div className="panel mx-auto w-[90%] max-w-lg">
-        <h2>{label}</h2>
+    <div className="auth-layout">
+      <div className="auth-photo">
+        <Image src={photos(10)} alt="" fill sizes="50vw" />
+      </div>
+      <div className="auth-form">
+        <h1>{label}</h1>
         <p role="status">{q.message}</p>
         <form action={account} className="space-y-4">
           <input type="hidden" name="mode" value={mode} />
@@ -723,6 +871,34 @@ export default async function Page({ params, searchParams }: Props) {
       ? Object.keys(cities).find((x) => slug(x) === id)
       : undefined;
   if (id && !city) notFound();
+  if (key === "valuation" || key === "contact") {
+    const b = brand();
+    const valuation = key === "valuation";
+    return (
+      <>
+        <Cover
+          title={valuation ? "How Much Is Your Home Worth?" : "Let's Discuss Your Real Estate Goals"}
+          img={valuation ? 5 : 8}
+          lead={
+            valuation
+              ? "Request a complimentary, no-obligation home valuation and discover your property's estimated market value."
+              : `Speak with ${b.broker} about buying, selling or renting in Brampton.`
+          }
+        />
+        <div className="wrap band">
+          <div className="duo form-duo">
+            <Inquiry kind={kind[key]} address={q.q} defaults={q} />
+            <BrokerCard />
+          </div>
+        </div>
+        {!valuation && (
+          <Band title="Visit our office" tag="Location" cream>
+            <OfficeMap lat={b.lat} lng={b.lng} name={b.advertisedName} address={b.address} />
+          </Band>
+        )}
+      </>
+    );
+  }
   const content = await db.content.findMany({
     where: {
       site,
@@ -748,7 +924,7 @@ export default async function Page({ params, searchParams }: Props) {
       "We compare recent authorized sales by city, home type and size when enough data is available.",
     rent: "Share your rental needs. Confirm lease terms, included utilities, deposits and move-in dates before signing. Do not submit sensitive documents here.",
     about:
-      "Harbour brings Toronto property search, private shortlists and one-to-one consultations together.",
+      "SUMAN Homes brings Brampton and GTA property search, private shortlists and one-to-one consultations together.",
     privacy:
       "We use the details you provide to respond to requests. Marketing requires a separate subscription. Chats are recorded. Contact the office to request access, correction or deletion.",
     terms:

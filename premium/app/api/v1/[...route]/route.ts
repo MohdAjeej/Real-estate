@@ -133,7 +133,7 @@ async function handler(req: Request, { params }: Context) {
         });
         return new Response(
           [
-            x.demo ? "EXAMPLE" : "Harbour",
+            x.demo ? "EXAMPLE" : "SUMAN Homes",
             x.title,
             x.address,
             x.city,

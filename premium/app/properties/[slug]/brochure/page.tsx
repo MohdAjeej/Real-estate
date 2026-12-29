@@ -29,8 +29,8 @@ export default async function PropertyBrochure({ params }: Props) {
     db.floorPlan.findMany({ where: { tour: { site, propertyId: p.id, published: true, authorized: true } }, orderBy: { order: "asc" } }),
     currentRates().catch(() => null),
   ]);
-  const qr = await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#0d2339", light: "#ffffff" } });
-  const tourQr = tours ? await QRCode.toDataURL(tourUrl, { margin: 1, width: 360, color: { dark: "#0d2339", light: "#ffffff" } }) : null;
+  const qr = await QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#002b75", light: "#ffffff" } });
+  const tourQr = tours ? await QRCode.toDataURL(tourUrl, { margin: 1, width: 360, color: { dark: "#002b75", light: "#ffffff" } }) : null;
   const detail = Object.entries((p.detail || {}) as Record<string, string>).filter(([, v]) => v && typeof v === "string" && !v.startsWith("http"));
   const price = Number(p.price);
   const five = rates?.rates.find((r) => r.key === "conventional-5y");

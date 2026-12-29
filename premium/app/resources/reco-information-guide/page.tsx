@@ -31,7 +31,7 @@ export default function RecoGuide() {
       <section className="band">
         <div className="wrap max-w-4xl">
           <h2>What the guide covers</h2>
-          <ul className="list-disc pl-6 leading-8 text-[#596372]">
+          <ul className="list-disc pl-6 leading-8 text-[#4a5568]">
             <li>The difference between being a <b>client</b> and a <b>self-represented party</b>, and what that means for the services you receive.</li>
             <li>Representation agreements (buyer and seller), and what must be in them.</li>
             <li>Multiple representation: when one brokerage represents more than one party in a trade.</li>

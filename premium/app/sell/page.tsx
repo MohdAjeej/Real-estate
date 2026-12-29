@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { brand, tel } from "@/lib/brand";
+import { BrokerCard } from "@/components/broker";
 import { db, visible } from "@/lib/db";
 import { ListingMap } from "@/components/listing-map";
 import { photos, money } from "@/lib/data";
@@ -6,16 +9,16 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sell Your Home in Toronto & GTA | Free Property Valuation",
+  title: "Sell Your Home in Brampton | Home Staging & Free Valuation",
   description:
-    "Sell your property with confidence. Get a free home evaluation, professional marketing, and expert guidance throughout your selling journey in Toronto and the GTA.",
+    "Sell your home in Brampton with Suman Karki, RE/MAX Gold Realty Inc., Brokerage. Free home valuation, home staging, virtual tours and targeted marketing.",
   alternates: { canonical: "/sell" },
 };
 
 function Band({
   title,
   children,
-  tag = "Harbour",
+  tag,
   cream = false,
   id,
 }: {
@@ -28,7 +31,7 @@ function Band({
   return (
     <section className={"band " + (cream ? "cream" : "")} id={id}>
       <div className="wrap">
-        <div className="eyebrow">{tag}</div>
+        {tag && <div className="eyebrow">{tag}</div>}
         <h2>{title}</h2>
         {children}
       </div>
@@ -38,17 +41,8 @@ function Band({
 
 function Step({ num, title, desc }: { num: number; title: string; desc: string }) {
   return (
-    <article className="panel">
+    <article className="panel step">
       <div className="step-number">{num}</div>
-      <h3>{title}</h3>
-      <p>{desc}</p>
-    </article>
-  );
-}
-
-function ServiceCard({ title, desc }: { title: string; desc: string }) {
-  return (
-    <article className="panel">
       <h3>{title}</h3>
       <p>{desc}</p>
     </article>
@@ -82,170 +76,118 @@ export default async function SellPage() {
     _count: true,
   });
 
+  const b = brand();
   return (
     <>
       {/* Hero Section */}
       <section className="cover">
-        <img src={photos(3)} alt="Sell your property" />
+        <Image fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 100vw, 56vw" src={photos(3)} alt="Detached home prepared for sale" />
         <div className="wrap">
-          <div className="eyebrow">Harbour · Toronto & GTA</div>
-          <h1>Your Property Deserves the Right Strategy</h1>
+          <div className="eyebrow">{b.tagline}</div>
+          <h1>Sell Your Home with Confidence</h1>
           <p className="lead">
-            Make your next move with confidence. Discover a personalized approach to selling
-            your property through strategic pricing, professional presentation, targeted
-            marketing, and dedicated guidance.
+            Prepare your property, reach qualified buyers and receive professional support
+            throughout your home-selling journey.
           </p>
           <div className="tools">
             <Link href="/valuation" className="btn">
-              Get My Home Evaluation
+              Get a Free Home Valuation
             </Link>
-            <Link href="/consultation" className="outline-btn">
-              Speak With a Real Estate Agent
-            </Link>
+            <a href={tel(b.mobile)} className="outline-btn">
+              Speak with Suman
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Free Home Evaluation */}
-      <Band title="Free Home Evaluation" tag="Know Your Home's Worth" id="home-evaluation">
-        <p>
-          Discover what your property could sell for in today's market. Submit your property
-          details for a comprehensive valuation based on recent comparable sales and current
-          market conditions.
-        </p>
-        <Inquiry kind="Seller" />
+      {/* Selling strategy */}
+      <Band title="Our Selling Strategy" tag="Step by step" id="selling-guide">
+        <div className="cards steps">
+          <Step num={1} title="Property Consultation" desc="Discuss your goals, timeline and property details with Suman." />
+          <Step num={2} title="Free Home Valuation" desc="Review an estimated market value based on comparable properties, location and features." />
+          <Step num={3} title="Property Preparation and Home Staging" desc="Plan repairs, decluttering and staging so your home is ready to be seen." />
+          <Step num={4} title="Professional Photography and Virtual Tours" desc="Present your home with photography and online viewing experiences." />
+          <Step num={5} title="Precision-Targeted Property Marketing" desc="Promote the listing to relevant prospective buyers across digital channels." />
+          <Step num={6} title="Live Monitoring of Buyer Enquiries" desc="Track enquiries as they arrive so interested buyers get a prompt reply." />
+          <Step num={7} title="Property Showings and Offer Negotiation" desc="Coordinate viewings, review each offer and negotiate terms with you." />
+          <Step num={8} title="Closing Support" desc="Stay supported through conditions, paperwork and the handover to your buyer." />
+        </div>
       </Band>
 
-      {/* Why Sell With Us */}
+      {/* Valuation */}
+      <Band title="How Much Is Your Home Worth?" tag="Free home valuation" id="home-evaluation" cream>
+        <p>
+          Request a complimentary, no-obligation home valuation and discover your property&apos;s
+          estimated market value.
+        </p>
+        <div className="duo form-duo">
+          <Inquiry kind="Seller" />
+          <BrokerCard />
+        </div>
+      </Band>
+
+      {/* Nearby competition */}
       <Band title="What's on the Market Near You" tag="Local Competition" id="map">
         <p>
           Active listings currently for sale nearby. Sold prices are shared during your private evaluation, using only sales we are authorized to disclose.
         </p>
         <ListingMap query={{ purpose: "Buy", status: "Active" }} height={420} label="Active listings map" />
       </Band>
-      <Band title="Why Sell With Us" tag="Our Approach" cream>
-        <div className="cards">
-          <ServiceCard
-            title="Strategic Pricing"
-            desc="Data-driven pricing recommendations based on comparable sales, market trends, and property characteristics to position your home competitively."
-          />
-          <ServiceCard
-            title="Personalized Service"
-            desc="Dedicated support throughout your selling journey with clear communication and expert guidance at every step."
-          />
-          <ServiceCard
-            title="Professional Marketing"
-            desc="Comprehensive marketing strategy including professional photography, digital advertising, and targeted buyer outreach."
-          />
-          <ServiceCard
-            title="Negotiation Support"
-            desc="Expert negotiation to secure the best possible price and terms for your property sale."
-          />
-          <ServiceCard
-            title="Market Research"
-            desc="In-depth local market analysis and insights to inform your pricing and timing decisions."
-          />
-          <ServiceCard
-            title="Transparent Communication"
-            desc="Regular updates on showings, feedback, market activity, and all aspects of your sale process."
-          />
-        </div>
-      </Band>
 
-      {/* Marketing Strategy */}
-      <Band title="Our Property Marketing Strategy" tag="Maximum Exposure" id="marketing-strategy">
-        <div className="cards">
-          <ServiceCard
-            title="Professional Photography"
-            desc="High-quality property images that showcase your home's best features and attract qualified buyers."
-          />
-          <ServiceCard
-            title="Cinematic Property Videos"
-            desc="Professional video tours that bring your property to life and reach buyers online."
-          />
-          <ServiceCard
-            title="Virtual Property Tours"
-            desc="Interactive 360-degree tours allowing buyers to explore your home remotely."
-          />
-          <ServiceCard
-            title="Home Staging Guidance"
-            desc="Expert advice on preparing and presenting your property to maximize buyer appeal."
-          />
-          <ServiceCard
-            title="Social Media Marketing"
-            desc="Targeted campaigns on Facebook, Instagram, and other platforms to reach active buyers."
-          />
-          <ServiceCard
-            title="Digital Advertising"
-            desc="Strategic online advertising to maximize property visibility across real estate platforms."
-          />
-          <ServiceCard
-            title="MLS Listing Distribution"
-            desc="Wide distribution through authorized Multiple Listing Service networks where applicable."
-          />
-          <ServiceCard
-            title="Email Marketing"
-            desc="Direct outreach to our database of qualified buyers and real estate professionals."
-          />
-          <ServiceCard
-            title="Open House Promotion"
-            desc="Coordinated open house events with professional marketing and buyer follow-up."
-          />
-          <ServiceCard
-            title="Buyer Database Matching"
-            desc="Connection with pre-qualified buyers actively searching for properties like yours."
-          />
+      {/* Selling services */}
+      <Band title="Support for Every Stage of Your Sale" tag="Selling services" cream id="marketing-strategy">
+        <div className="feature-list">
+          <section id="enquiry-monitoring">
+            <h3>Live monitoring of property enquiries</h3>
+            <p>
+              Enquiries sent through this website are recorded with their date and details, so each one can be
+              followed up. You receive updates on buyer interest and viewing feedback.
+            </p>
+          </section>
+          <section id="storage-pod">
+            <h3>Portable storage container (POD) assistance</h3>
+            <p>
+              Need space while you declutter? Get help arranging a portable storage container for furniture and
+              belongings. Availability, costs and municipal rules are confirmed with you first.
+            </p>
+          </section>
+          <section id="digital-marketing">
+            <h3>Digital and social media marketing</h3>
+            <p>
+              Your listing is promoted through online advertising, social media and authorized MLS® distribution
+              where applicable, with campaigns aimed at relevant prospective buyers.
+            </p>
+          </section>
+          <section id="virtual-tours">
+            <h3>Professional virtual property tours</h3>
+            <p>
+              Virtual tours let buyers explore the layout online before they book a viewing, alongside
+              photography and video.
+            </p>
+          </section>
+          <section id="home-staging">
+            <h3>Home staging</h3>
+            <p>
+              Practical advice on furniture, lighting, décor and curb appeal helps present your property
+              attractively in photos and at showings.
+            </p>
+          </section>
+          <section id="negotiation">
+            <h3>Showings and negotiation</h3>
+            <p>
+              Viewings and open houses are coordinated around your schedule. Each offer is reviewed with you,
+              including price, deposit, conditions and closing date.
+            </p>
+          </section>
         </div>
-      </Band>
-
-      {/* Selling Journey */}
-      <Band title="Your Home Selling Journey" tag="Step by Step" cream id="selling-guide">
-        <div className="cards">
-          <Step
-            num={1}
-            title="Initial Consultation"
-            desc="Meet with an agent to discuss your goals, timeline, and property details."
-          />
-          <Step
-            num={2}
-            title="Property Evaluation"
-            desc="Receive a comprehensive market analysis and pricing recommendation."
-          />
-          <Step
-            num={3}
-            title="Pricing Strategy"
-            desc="Set a competitive listing price based on market data and your objectives."
-          />
-          <Step
-            num={4}
-            title="Property Preparation"
-            desc="Prepare your home for showings with staging guidance and any recommended improvements."
-          />
-          <Step
-            num={5}
-            title="Marketing and Listing"
-            desc="Launch a comprehensive marketing campaign across multiple channels."
-          />
-          <Step
-            num={6}
-            title="Showings and Buyer Inquiries"
-            desc="Coordinate property viewings and collect feedback from prospective buyers."
-          />
-          <Step
-            num={7}
-            title="Offer Negotiation"
-            desc="Review offers, negotiate terms, and accept the best proposal for your situation."
-          />
-          <Step
-            num={8}
-            title="Closing the Sale"
-            desc="Complete inspections, finalize paperwork, and transfer ownership to the buyer."
-          />
-        </div>
+        <small className="block mt-6">
+          Services and any conditions are confirmed in your listing agreement. Results vary by property and market;
+          selling time and price are not guaranteed.
+        </small>
       </Band>
 
       {/* Market Analysis */}
-      <Band title="Comparative Market Analysis" tag="Market Insights" id="market-analysis">
+      <Band title="Current Market Analysis" tag="Market insights" id="market-analysis">
         <div className="panel">
           <p>
             Understanding your local real estate market helps you make informed pricing and
@@ -272,14 +214,14 @@ export default async function SellPage() {
           <summary>How to Prepare Your Home for Sale</summary>
           <p>
             Declutter, deep clean, make minor repairs, neutralize decor, enhance curb appeal,
-            and consider professional staging to maximize buyer appeal.
+            and consider professional staging.
           </p>
         </details>
         <details>
           <summary>Choosing the Right Listing Price</summary>
           <p>
             Pricing too high can lead to extended market time, while pricing strategically
-            based on comparable sales attracts serious buyers and competitive offers.
+            based on comparable sales helps your listing compare well with similar homes.
           </p>
         </details>
         <details>
@@ -307,10 +249,9 @@ export default async function SellPage() {
 
       {/* Recently Sold */}
       {sold.length > 0 && (
-        <Band title="Recently Sold Properties" tag="Our Success Stories">
+        <Band title="Recently Sold Properties" tag="Completed sales">
           <p>
-            Recent properties we've successfully sold. Pricing and sale details are for
-            authorized completed transactions only.
+            Completed sales in our records. Prices are shown only where disclosure is authorized.
           </p>
           <div className="cards">
             {sold.map((p) => (
@@ -341,8 +282,7 @@ export default async function SellPage() {
       {/* Seller Consultation */}
       <Band title="Start Your Selling Journey" tag="Seller Consultation" cream>
         <p>
-          Connect with an experienced agent to discuss your property, receive a market
-          evaluation, and create a customized selling strategy.
+          Talk with Suman about your property, your timeline and a selling plan that suits you.
         </p>
         <div className="tools">
           <Link href="/consultation" className="btn">
@@ -373,8 +313,8 @@ export default async function SellPage() {
         <details>
           <summary>Should I make repairs before selling?</summary>
           <p>
-            Minor repairs and cosmetic improvements often provide good returns, while major
-            renovations may not. Your agent will advise on cost-effective improvements.
+            It depends on the property. Minor repairs and cosmetic improvements can help presentation, while major
+            renovations may not recover their cost. Ask for advice before you spend.
           </p>
         </details>
         <details>

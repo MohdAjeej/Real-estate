@@ -8,8 +8,8 @@ import { fromClient } from "@/lib/parameters-client";
 import { request } from "./site";
 
 /** Chart palette validated with the dataviz validator (light surface): principal, interest. */
-const PRINCIPAL = "#3b6ea5",
-  INTEREST = "#a8772a";
+const PRINCIPAL = "#003da5",
+  INTEREST = "#e31837";
 const cents = (n: number) => "$" + n.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 type Rate = { key: string; label: string; termYears: number | null; rate: number; observedOn: string; fetchedAt: string; source: string; sourceUrl: string; manual: boolean; seriesId: string };
@@ -275,9 +275,9 @@ export function MortgageCalculator({ price: initial = 850000 }: { price?: number
                 <ResponsiveContainer>
                   <BarChart data={r.years.map((y) => ({ year: y.year, Principal: Math.round(y.principal), Interest: Math.round(y.interest) }))} barCategoryGap={2}>
                     <CartesianGrid vertical={false} stroke="#ececea" />
-                    <XAxis dataKey="year" tickLine={false} axisLine={{ stroke: "#c9c9c5" }} tick={{ fontSize: 12, fill: "#58677a" }} />
-                    <YAxis tickFormatter={(n) => "$" + Math.round(n / 1000) + "K"} tickLine={false} axisLine={false} width={56} tick={{ fontSize: 12, fill: "#58677a" }} />
-                    <Tooltip formatter={(v: any) => money(Number(v))} labelFormatter={(y) => "Year " + y} cursor={{ fill: "#0d233910" }} />
+                    <XAxis dataKey="year" tickLine={false} axisLine={{ stroke: "#c9c9c5" }} tick={{ fontSize: 12, fill: "#4a5568" }} />
+                    <YAxis tickFormatter={(n) => "$" + Math.round(n / 1000) + "K"} tickLine={false} axisLine={false} width={56} tick={{ fontSize: 12, fill: "#4a5568" }} />
+                    <Tooltip formatter={(v: any) => money(Number(v))} labelFormatter={(y) => "Year " + y} cursor={{ fill: "#002b7510" }} />
                     <Legend iconType="square" />
                     <Bar dataKey="Principal" stackId="a" fill={PRINCIPAL} stroke="#fff" strokeWidth={1} />
                     <Bar dataKey="Interest" stackId="a" fill={INTEREST} stroke="#fff" strokeWidth={1} radius={[4, 4, 0, 0]} />

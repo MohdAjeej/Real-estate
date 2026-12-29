@@ -81,7 +81,7 @@ export function GET() {
   return Response.json({
     openapi: "3.1.0",
     info: {
-      title: "Harbour",
+      title: "SUMAN Homes",
       version: "1.0.0",
       description:
         "Use browser sessions via Auth.js. POST requires a matching Origin and JSON.",

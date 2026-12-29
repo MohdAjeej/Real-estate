@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { brand } from "@/lib/brand";
 import { db, visible } from "@/lib/db";
 import { ListingMap } from "@/components/listing-map";
 import { cities, slug, photos, money } from "@/lib/data";
@@ -8,9 +10,8 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Homes for Sale in Toronto and GTA | Buy Your Dream Home",
-  description:
-    "Discover exceptional properties across Toronto and the Greater Toronto Area. Find detached houses, condos, townhouses, and luxury homes that match your budget and lifestyle.",
+  title: "Homes for Sale in Brampton & the GTA",
+  description: "Search homes for sale in Brampton and the Greater Toronto Area, with buying guidance from Suman Karki, Real Estate Broker at RE/MAX Gold Realty Inc., Brokerage.",
   alternates: { canonical: "/buy" },
 };
 
@@ -19,7 +20,7 @@ const serialize = (x: any) => JSON.parse(JSON.stringify(x));
 function Band({
   title,
   children,
-  tag = "Harbour",
+  tag,
   cream = false,
   id,
 }: {
@@ -32,7 +33,7 @@ function Band({
   return (
     <section className={"band " + (cream ? "cream" : "")} id={id}>
       <div className="wrap">
-        <div className="eyebrow">{tag}</div>
+        {tag && <div className="eyebrow">{tag}</div>}
         <h2>{title}</h2>
         {children}
       </div>
@@ -42,7 +43,7 @@ function Band({
 
 function Step({ num, title, desc }: { num: number; title: string; desc: string }) {
   return (
-    <article className="panel">
+    <article className="panel step">
       <div className="step-number">{num}</div>
       <h3>{title}</h3>
       <p>{desc}</p>
@@ -81,9 +82,9 @@ export default async function BuyPage({
     <>
       {/* Hero Section */}
       <section className="cover">
-        <img src={photos(5)} alt="Toronto real estate" />
+        <Image fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 100vw, 56vw" src={photos(5)} alt="Toronto real estate" />
         <div className="wrap">
-          <div className="eyebrow">Harbour · Toronto & GTA</div>
+          <div className="eyebrow">{brand().tradingName} · Brampton &amp; the GTA</div>
           <h1>Find a Home That Fits Your Future</h1>
           <p className="lead">
             Discover exceptional properties across Toronto and the Greater Toronto Area.
@@ -119,7 +120,7 @@ export default async function BuyPage({
         <div className="cards">
           {categories.map(([title, url, pic], index) => (
             <Link key={`${title}-${index}`} className="tile" href={url}>
-              <img loading="lazy" src={photos(+pic)} alt={title} />
+              <Image width={760} height={540} sizes="(max-width: 720px) 90vw, 33vw" src={photos(+pic)} alt={title} />
               <h3>{title} →</h3>
             </Link>
           ))}
@@ -259,7 +260,7 @@ export default async function BuyPage({
                 className="tile"
                 href={"/communities/" + slug(city)}
               >
-                <img loading="lazy" src={photos([8, 12, 7, 6, 2, 10][i])} alt={city} />
+                <Image width={760} height={540} sizes="(max-width: 720px) 90vw, 33vw" src={photos([8, 12, 7, 6, 2, 10][i])} alt={city} />
                 <h3>{city} →</h3>
               </Link>
             ))}

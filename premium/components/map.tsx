@@ -328,7 +328,7 @@ function MapSurface({
         if (!layer.isAvailable) return;
         layer.style = (feature: any) =>
           feature.feature.placeId === place.id
-            ? { strokeColor: "#0d2339", strokeWeight: 2.5, fillColor: "#dec291", fillOpacity: 0.12 }
+            ? { strokeColor: "#002b75", strokeWeight: 2.5, fillColor: "#e31837", fillOpacity: 0.12 }
             : null;
       })
       .catch(() => undefined);
@@ -355,9 +355,9 @@ function MapSurface({
           <Polygon
             paths={polygon}
             clickable={false}
-            strokeColor="#0d2339"
+            strokeColor="#002b75"
             strokeWeight={2}
-            fillColor="#dec291"
+            fillColor="#e31837"
             fillOpacity={0.18}
           />
         )}

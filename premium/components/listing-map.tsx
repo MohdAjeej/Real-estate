@@ -164,9 +164,19 @@ export function CommunityMap({ focus, height = 460 }: { focus?: string; height?:
 
 /** About: office location from configuration (never invented). */
 export function OfficeMap({ lat, lng, name, address }: { lat: number | null; lng: number | null; name: string; address: string | null }) {
-  if (lat == null || lng == null)
-    return <div className="panel">Office map will appear once the office address and coordinates are configured.</div>;
-  if (!mapsKey) return <MapUnavailable height={360} query={address || name} />;
+  // Without coordinates or a Maps JS key, show Google's address-based embed.
+  if (lat == null || lng == null || !mapsKey)
+    return (
+      <div className="office-map">
+        <iframe
+          title={"Map showing " + name}
+          src={"https://www.google.com/maps?output=embed&q=" + encodeURIComponent(address || name)}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+        {address && <small className="block mt-2">{address}</small>}
+      </div>
+    );
   return (
     <div className="listing-map">
       <MapCanvas markers={[{ id: "office", lat, lng, kind: "office", label: name }]} center={{ lat, lng }} zoom={15} height={360} cluster={false} label="Office location" />

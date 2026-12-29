@@ -12,20 +12,22 @@ import {
   Heart,
   Search,
   MapPin,
-  ArrowUpRight,
   MessageCircle,
   ArrowRight,
+  Phone,
 } from "lucide-react";
 import {
   QueryClient,
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import Image from "next/image";
+import { SlidersHorizontal } from "lucide-react";
 import { gsap } from "gsap";
 import { cities, types, photos, money } from "@/lib/data";
 import { create } from "zustand";
 import { Button } from "./ui/button";
+import { tel, type Brand } from "@/lib/brand";
 export const useNotice = create<{ text: string; say: (s: string) => void }>(
   (set) => ({ text: "", say: (text) => set({ text }) }),
 );
@@ -45,7 +47,7 @@ export async function request(path: string, data?: unknown, options: { signal?: 
   if (!r.ok) throw Error(result.error || "Request failed");
   return result;
 }
-export function Client({ children }: { children: React.ReactNode }) {
+export function Client({ children, brand }: { children: React.ReactNode; brand: string }) {
   const [cache] = useState(() => new QueryClient());
   const { text, say } = useNotice();
   useEffect(() => {
@@ -82,7 +84,7 @@ export function Client({ children }: { children: React.ReactNode }) {
         {chat && (
           <div className="chatpanel">
             <div className="between">
-              <b>Harbour assistant</b>
+              <b>{brand} assistant</b>
               <button aria-label="Close" onClick={() => set(false)}>
                 <X />
               </button>
@@ -152,7 +154,7 @@ export function Client({ children }: { children: React.ReactNode }) {
               </button>
             </form>
             <Link href="/consultation" onClick={() => set(false)}>
-              Speak with an agent →
+              Speak with Suman →
             </Link>
           </div>
         )}
@@ -190,17 +192,19 @@ const menus: Record<string, string[][]> = {
     ["About us", "about"],
     ["Our agents", "agents"],
     ["Journal", "blog"],
-    ["Our brochure", "brochure"],
     ["RECO Information Guide", "resources/reco-information-guide"],
-    ["Contact us", "contact"],
+    ["Book a consultation", "consultation"],
   ],
 };
-export function Header({ brand, user }: { brand: string; user: boolean }) {
+const links = ["Home", "Buy", "Sell", "Rent", "Communities", "About", "Brochure", "Contact"];
+export function Header({ brand, office, user }: { brand: string; office: Pick<Brand, "mobile" | "logo" | "advertisedName">; user: boolean }) {
   const [open, set] = useState(""),
     [mobile, menu] = useState(false);
   const route = usePathname();
   useEffect(() => {
-    function close() {
+    function close(e?: Event) {
+      // React also listens on the document, so stopPropagation cannot shield the toggles.
+      if (e?.composedPath().some((n) => n instanceof Element && n.matches("header button"))) return;
       set("");
       menu(false);
     }
@@ -208,78 +212,86 @@ export function Header({ brand, user }: { brand: string; user: boolean }) {
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, [route]);
+  const [first, ...rest] = brand.split(" ");
   return (
-    <header className={route === "/" ? "over" : ""}>
+    <header>
       <div className="wrap between">
-        <Link href="/" className="brand">
-          <svg
-            viewBox="0 0 42 40"
-            width="40"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          >
-            <path d="M3 37V16L17 5V37M10 37V20L17 14M24 37V5L38 16V37M24 14L31 20V37M17 24H24" />
-          </svg>
-          {brand}
+        <Link href="/" className="brand" aria-label={brand + " home"}>
+          <img src={office.logo} width={863} height={586} alt="RE/MAX Gold" />
+          <span>
+            <b>{first} {rest.join(" ")}</b>
+            <small>{office.advertisedName}</small>
+          </span>
         </Link>
-        <nav className={mobile ? "expanded" : ""}>
-          {Object.entries(menus).map(([label, items]) => (
-            <div key={label} className="nav-item">
-              <Link
-                href={"/" + label.toLowerCase()}
-                className="nav-link"
-                onClick={() => mobile && menu(false)}
+        <nav className={mobile ? "expanded" : ""} aria-label="Main">
+          {links.map((label) => {
+            const href = label === "Home" ? "/" : "/" + label.toLowerCase();
+            const items = menus[label];
+            return (
+              <div
+                key={label}
+                className="nav-item"
+                onPointerEnter={(e) => items && !mobile && e.pointerType === "mouse" && set(label)}
+                onPointerLeave={(e) => items && !mobile && e.pointerType === "mouse" && set("")}
+                onKeyDown={(e) => e.key === "Escape" && set("")}
               >
-                {label}
-              </Link>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  set(open === label ? "" : label);
-                }}
-                aria-expanded={open === label}
-                className="dropdown-toggle"
-              >
-                <ChevronDown size={14} />
-              </button>
-              {open === label && (
-                <div className="dropdown">
-                  {items.map(([t, url]) => (
-                    <Link href={"/" + url} key={t} onClick={() => menu(false)}>
-                      {t}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-          <Link href="/consultation" className="mobile">
-            Book a consultation
+                <Link
+                  href={href}
+                  className="nav-link"
+                  aria-current={route === href ? "page" : undefined}
+                  onClick={() => mobile && menu(false)}
+                >
+                  {label}
+                </Link>
+                {items && (
+                  <button
+                    onClick={() => {
+                      set(open === label ? "" : label);
+                    }}
+                    aria-expanded={open === label}
+                    aria-label={"More in " + label}
+                    className="dropdown-toggle"
+                  >
+                    <ChevronDown size={14} />
+                  </button>
+                )}
+                {items && open === label && (
+                  <div className="dropdown">
+                    {items.map(([t, url]) => (
+                      <Link href={"/" + url} key={t} onClick={() => menu(false)}>
+                        {t}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <Link href="/dashboard?tab=Saved" className="nav-saved mobile">
+            Saved properties
+          </Link>
+          <Link href="/valuation" className="cta mobile">
+            Free Home Valuation
           </Link>
         </nav>
-        <div className="flex gap-5 items-center">
-          <Link href="/dashboard?tab=Saved" aria-label="Saved properties">
+        <div className="header-actions">
+          <a className="call-broker" href={tel(office.mobile)} aria-label={"Call " + office.mobile}>
+            <Phone size={17} aria-hidden="true" /><span>{office.mobile}</span>
+          </a>
+          <Link className="saved" href="/dashboard?tab=Saved" aria-label="Saved properties">
             <Heart size={20} />
           </Link>
-          <Link
-            className="flex items-center gap-2"
-            aria-label="Account"
-            href={user ? "/dashboard" : "/login"}
-          >
+          <Link aria-label={user ? "Account" : "Sign in"} href={user ? "/dashboard" : "/login"}>
             <UserRound size={20} />
-            <span className="desktop">{user ? "Account" : "Sign in"}</span>
           </Link>
-          <Link href="/consultation" className="gold desktop">
-            Book a consultation <ArrowUpRight size={17} />
+          <Link href="/valuation" className="cta desktop">
+            Free Home Valuation
           </Link>
           <button
             aria-label="Menu"
+            aria-expanded={mobile}
             className="mobile"
-            onClick={(e) => {
-              e.stopPropagation();
-              menu(!mobile);
-            }}
+            onClick={() => menu(!mobile)}
           >
             {mobile ? <X /> : <Menu />}
           </button>
@@ -291,12 +303,16 @@ export function Header({ brand, user }: { brand: string; user: boolean }) {
 export function Hero({
   headline,
   image,
+  office,
 }: {
   headline?: string;
   image?: string;
+  office: Pick<Brand, "broker">;
 }) {
   const [slide, move] = useState(0),
     [tab, set] = useState("Buy"),
+    [filters, expand] = useState(false),
+    [compact, setCompact] = useState(false),
     [q, search] = useState("");
   const h = useRef<HTMLDivElement>(null);
   const { data } = useQuery({
@@ -305,36 +321,58 @@ export function Hero({
     queryFn: () => request("suggest?q=" + encodeURIComponent(q)),
   });
   useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 480px)");
+    const sync = () => setCompact(narrow.matches);
+    sync();
+    narrow.addEventListener("change", sync);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       gsap.fromTo(
         h.current,
         { y: 14, opacity: 0.2 },
         { y: 0, opacity: 1, duration: 0.7 },
       );
+    return () => narrow.removeEventListener("change", sync);
   }, []);
   return (
     <section className="hero">
-      <motion.img
+      <Image
         key={slide}
-        initial={{ opacity: 0.6 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.65 }}
+        fill
+        sizes="100vw"
+        unoptimized={slide === 0 && !!image && !image.startsWith("/photos/")}
         fetchPriority="high"
         src={[image || photos(3), photos(2), photos(8)][slide]}
-        alt="Greater Toronto architectural collection"
+        alt=""
       />
-      <div ref={h} className="wrap">
-        <div className="eyebrow">Greater Toronto real estate</div>
-        <h1>
-          {headline || (
-            <>
-              The art of
-              <br />
-              <em>finding home.</em>
-            </>
-          )}
-        </h1>
-        <p>Explore exceptional homes across Toronto and the GTA.</p>
+      <div ref={h} className="wrap hero-grid">
+        <div className="hero-copy">
+          <h1>{headline || "Sell Your House Faster at the Best Value"}</h1>
+          <p>Discover your home&apos;s market value with expert real estate guidance from {office.broker}.</p>
+          <p className="hero-tagline">Prepare. Promote. Sell.</p>
+          <div className="tools">
+            <Link href="/valuation" className="btn">
+              Get a Free Home Valuation
+            </Link>
+            <Link href="/properties" className="outline-btn">
+              Explore Properties
+            </Link>
+          </div>
+        </div>
+        <div className="controls">
+          <div>
+            0{slide + 1} <progress max="3" value={slide + 1} /> 03
+          </div>
+          <button
+            aria-label="Previous photo"
+            onClick={() => move((slide + 2) % 3)}
+          >
+            <ChevronLeft />
+          </button>
+          <button aria-label="Next photo" onClick={() => move((slide + 1) % 3)}>
+            <ChevronRight />
+          </button>
+        </div>
+        <div className="hero-search">
         <div className="tabs">
           {["Buy", "Sell", "Rent"].map((t) => (
             <button key={t} aria-pressed={tab === t} onClick={() => set(t)}>
@@ -346,14 +384,14 @@ export function Hero({
           className="finder"
           action={tab === "Sell" ? "/valuation" : "/properties"}
         >
-          <MapPin size={21} />
+          <MapPin size={21} aria-hidden="true" />
           <input
             placeholder={
               tab === "Sell"
                 ? "Enter your property address"
-                : "City, neighbourhood, address or MLS®"
+                : compact ? "City, address or MLS®" : "City, neighbourhood, address or MLS®"
             }
-            aria-label="Location"
+            aria-label={tab === "Sell" ? "Property address" : "City, neighbourhood, address or MLS®"}
             name="q"
             value={q}
             onChange={(e) => search(e.target.value)}
@@ -373,27 +411,25 @@ export function Hero({
                   <option key={x}>{x}</option>
                 ))}
               </select>
+              <button className="filter-control" type="button" aria-expanded={filters} aria-controls="home-filters" onClick={() => expand(!filters)}>
+                <SlidersHorizontal size={18} /> Filters
+              </button>
             </>
           )}
           <Button>
             <Search size={19} />
             <span>{tab === "Sell" ? "Get valuation" : "Search"}</span>
           </Button>
+          {tab !== "Sell" && (
+            <div id="home-filters" hidden={!filters}>
+              {Object.entries({ min: "Min price ($)", max: "Max price ($)", beds: "Min bedrooms", baths: "Min bathrooms" }).map(([name, label]) => (
+                <label key={name}>{label}<input type="number" name={name} min="0" placeholder="Any" /></label>
+              ))}
+              <button type="reset" onClick={() => search("")}>Reset</button>
+            </div>
+          )}
         </form>
-      </div>
-      <div className="wrap controls">
-        <div>
-          0{slide + 1} <progress max="3" value={slide + 1} /> 03
         </div>
-        <button
-          aria-label="Previous photo"
-          onClick={() => move((slide + 2) % 3)}
-        >
-          <ChevronLeft />
-        </button>
-        <button aria-label="Next photo" onClick={() => move((slide + 1) % 3)}>
-          <ChevronRight />
-        </button>
       </div>
     </section>
   );

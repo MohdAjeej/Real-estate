@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Download, File, Maximize, Minimize, Printer, Share2, ZoomIn, ZoomOut } from "lucide-react";
 import { useNotice } from "./site";
 
-const BROCHURE_FILE = "Cleaned_Brochure.pdf";
+const BROCHURE_FILE = "SUMAN_Homes_Premium_24_Page_Brochure.pdf";
 
 export function PrintButton() {
   return (
@@ -35,14 +35,9 @@ export function BrochureViewer({ title, pdfUrl }: ViewerProps) {
   const [availableWidth, setAvailableWidth] = useState(550);
 
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 900px)");
-    const onViewportChange = () => setSpread(wide.matches);
-    onViewportChange();
-    wide.addEventListener("change", onViewportChange);
     const onFullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", onFullscreen);
     return () => {
-      wide.removeEventListener("change", onViewportChange);
       document.removeEventListener("fullscreenchange", onFullscreen);
     };
   }, []);
@@ -106,10 +101,11 @@ export function BrochureViewer({ title, pdfUrl }: ViewerProps) {
       ? (page === 1 ? [1] : page % 2 === 0 ? [page, page + 1] : [page - 1, page]).filter((n) => n >= 1 && n <= total)
       : [page];
   const step = viewMode === "pages" && spread ? (page === 1 ? 1 : 2) : 1;
-  const spreadBaseWidth = Math.min(1100, availableWidth);
-  const singleBaseWidth = Math.min(550, availableWidth);
+  const spreadBaseWidth = Math.min(1400, availableWidth);
+  // The brochure is landscape, so a single page can use most of the stage.
+  const singleBaseWidth = Math.min(980, availableWidth);
   const pageViewWidth = (viewMode === "pages" && spread && page > 1 ? spreadBaseWidth : singleBaseWidth) * zoom;
-  const scrollViewWidth = Math.min(760, availableWidth) * zoom;
+  const scrollViewWidth = Math.min(980, availableWidth) * zoom;
 
   const go = useCallback((to: number) => {
     if (!total) return;
@@ -293,7 +289,7 @@ function PdfSheet({ doc, page, zoom, lazy = false, onError }: { doc: any; page: 
   const shell = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [nearViewport, setNearViewport] = useState(!lazy);
-  const [aspect, setAspect] = useState("210 / 297");
+  const [aspect, setAspect] = useState("3 / 2");
 
   useEffect(() => {
     if (!lazy) {

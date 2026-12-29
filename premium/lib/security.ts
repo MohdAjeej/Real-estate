@@ -38,7 +38,7 @@ export async function issue(userId: string, to: string, purpose: string) {
   });
   await mail(
     to,
-    "Harbour account",
+    "SUMAN Homes account",
     origin +
       "/login?" +
       purpose +

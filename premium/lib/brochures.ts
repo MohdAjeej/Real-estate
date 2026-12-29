@@ -1,51 +1,47 @@
 import { db, site } from "./db";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
+/** Existing record key; not shown to visitors. */
 export const companySlug = "harbour-company-brochure";
 const pub = (p: string) => path.join(process.cwd(), "public", p.replace(/^\//, ""));
 
+const file = "/brochures/SUMAN_Homes_Premium_24_Page_Brochure.pdf";
+const title = "SUMAN Homes: The Home Collection";
+const description = "A 24-page property inspiration guide with interiors, outdoor spaces and floor plan concepts. Images are AI-generated illustrations, not a live listing.";
+
 /**
- * Registers the generated 24-page company brochure (public/brochure/*) as
- * version 1 if the files exist. Its status starts as "Pending compliance review".
+ * Registers the SUMAN Homes brochure as a version of the company brochure, once.
+ * Earlier versions are kept but unpublished, so downloads use this file.
+ * Its status starts as "Pending compliance review".
  */
 export async function ensureCompanyBrochure() {
-  const web = "/brochure/harbour-brochure-web.pdf";
-  if (!existsSync(pub(web))) return null;
-  const pages = existsSync(pub("/brochure/pages"))
-    ? readdirSync(pub("/brochure/pages")).filter((f) => /^\d+\.webp$/.test(f)).sort().map((f) => "/brochure/pages/" + f)
-    : [];
+  if (!existsSync(pub(file))) return null;
   const b = await db.brochure.upsert({
     where: { site_slug: { site, slug: companySlug } },
-    create: {
-      site,
-      slug: companySlug,
-      title: "Harbour — Greater Toronto Real Estate Guide",
-      description: "Our 24-page guide to buying, selling, renting and investing across Brampton and the Greater Toronto Area.",
-      kind: "Company",
-      coverUrl: pages[0] || null,
-      published: true,
-    },
+    create: { site, slug: companySlug, title, description, kind: "Company", published: true },
     update: {},
+    include: { versions: { select: { version: true, webUrl: true } } },
   });
-  const count = await db.brochureVersion.count({ where: { brochureId: b.id } });
-  if (!count)
-    await db.brochureVersion.create({
+  if (b.versions.some((v) => v.webUrl === file)) return b;
+  await db.$transaction([
+    db.brochureVersion.updateMany({ where: { brochureId: b.id }, data: { published: false } }),
+    db.brochure.update({ where: { id: b.id }, data: { title, description, coverUrl: null } }),
+    db.brochureVersion.create({
       data: {
         brochureId: b.id,
-        version: 1,
-        label: "2026 edition — draft for review",
-        webUrl: web,
-        printUrl: existsSync(pub("/brochure/harbour-brochure-print.pdf")) ? "/brochure/harbour-brochure-print.pdf" : null,
-        sourceUrl: existsSync(pub("/brochure/source/index.html")) ? "/brochure/source/index.html" : null,
-        pageImages: pages,
-        pages: pages.length || 24,
-        sizeBytes: statSync(pub(web)).size,
-        notes: "Redesigned from the supplied 24-page reference booklet. Brokerage details and agent photos pending.",
+        version: Math.max(0, ...b.versions.map((v) => v.version)) + 1,
+        label: "SUMAN Homes premium edition",
+        webUrl: file,
+        pageImages: [],
+        pages: 24,
+        sizeBytes: statSync(pub(file)).size,
+        notes: "Supplied by the broker. Concept imagery; brokerage review required.",
         status: "Pending compliance review",
         published: true,
       },
-    });
+    }),
+  ]);
   return b;
 }
 

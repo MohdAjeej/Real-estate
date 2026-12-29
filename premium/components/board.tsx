@@ -254,13 +254,13 @@ export function Board({ data }: { data: Row }) {
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Harbour//Appointments//EN",
+      "PRODID:-//SUMAN Homes//Appointments//EN",
       "BEGIN:VEVENT",
       "UID:" + t.id + "@harbour",
       "DTSTAMP:" + fmt(Date.now()),
       "DTSTART:" + fmt(when),
       "DTEND:" + fmt(when + 1800000),
-      "SUMMARY:Harbour appointment",
+      "SUMMARY:SUMAN Homes appointment",
       "END:VEVENT",
       "END:VCALENDAR",
       "",
@@ -393,7 +393,7 @@ export function Board({ data }: { data: Row }) {
                       <XAxis dataKey="stage" fontSize={10} />
                       <YAxis allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey="total" fill="#ba904e" />
+                      <Bar dataKey="total" fill="#003da5" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

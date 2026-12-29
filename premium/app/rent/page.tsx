@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { brand } from "@/lib/brand";
 import { db, visible } from "@/lib/db";
 import { ListingMap } from "@/components/listing-map";
 import { photos, money } from "@/lib/data";
@@ -8,9 +10,8 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Houses, Apartments & Condos for Rent in Toronto | Rental Properties",
-  description:
-    "Explore rental opportunities across Toronto and the GTA. Find apartments, condos, houses, and townhouses for rent that complement your lifestyle.",
+  title: "Homes and Condos for Rent in Brampton & the GTA",
+  description: "Find houses, apartments and condos for rent in Brampton and the Greater Toronto Area with SUMAN Homes.",
   alternates: { canonical: "/rent" },
 };
 
@@ -19,7 +20,7 @@ const serialize = (x: any) => JSON.parse(JSON.stringify(x));
 function Band({
   title,
   children,
-  tag = "Harbour",
+  tag,
   cream = false,
   id,
 }: {
@@ -32,7 +33,7 @@ function Band({
   return (
     <section className={"band " + (cream ? "cream" : "")} id={id}>
       <div className="wrap">
-        <div className="eyebrow">{tag}</div>
+        {tag && <div className="eyebrow">{tag}</div>}
         <h2>{title}</h2>
         {children}
       </div>
@@ -42,7 +43,7 @@ function Band({
 
 function Step({ num, title, desc }: { num: number; title: string; desc: string }) {
   return (
-    <article className="panel">
+    <article className="panel step">
       <div className="step-number">{num}</div>
       <h3>{title}</h3>
       <p>{desc}</p>
@@ -79,9 +80,9 @@ export default async function RentPage({
     <>
       {/* Hero Section */}
       <section className="cover">
-        <img src={photos(13)} alt="Rental properties" />
+        <Image fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 100vw, 56vw" src={photos(13)} alt="Rental properties" />
         <div className="wrap">
-          <div className="eyebrow">Harbour · Toronto & GTA</div>
+          <div className="eyebrow">{brand().tradingName} · Brampton &amp; the GTA</div>
           <h1>Find Your Next Place to Call Home</h1>
           <p className="lead">
             Explore rental opportunities across Toronto and surrounding communities. From
@@ -117,7 +118,7 @@ export default async function RentPage({
         <div className="cards">
           {categories.map(([title, url, pic], index) => (
             <Link key={`${title}-${index}`} className="tile" href={url}>
-              <img loading="lazy" src={photos(+pic)} alt={title} />
+              <Image width={760} height={540} sizes="(max-width: 720px) 90vw, 33vw" src={photos(+pic)} alt={title} />
               <h3>{title} →</h3>
             </Link>
           ))}

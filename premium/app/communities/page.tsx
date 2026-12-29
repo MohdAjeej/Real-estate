@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { brand } from "@/lib/brand";
 import { db, visible } from "@/lib/db";
 import { CommunityMap } from "@/components/listing-map";
 import { cities, slug, photos } from "@/lib/data";
@@ -5,16 +7,15 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Explore Toronto & GTA Communities | Neighbourhood Guide",
-  description:
-    "Discover vibrant communities across Toronto and the Greater Toronto Area. Find your ideal neighbourhood with local insights, amenities, and real estate opportunities.",
+  title: "Brampton & GTA Communities | Neighbourhood Guide",
+  description: "Compare neighbourhoods in Brampton and the Greater Toronto Area, with local amenities, transit and homes for sale.",
   alternates: { canonical: "/communities" },
 };
 
 function Band({
   title,
   children,
-  tag = "Harbour",
+  tag,
   cream = false,
   id,
 }: {
@@ -27,7 +28,7 @@ function Band({
   return (
     <section className={"band " + (cream ? "cream" : "")} id={id}>
       <div className="wrap">
-        <div className="eyebrow">{tag}</div>
+        {tag && <div className="eyebrow">{tag}</div>}
         <h2>{title}</h2>
         {children}
       </div>
@@ -46,15 +47,15 @@ export default async function CommunitiesPage() {
     })
   );
 
-  const cityImages = [8, 12, 7, 6, 2, 10, 3, 4, 5, 13, 1, 9, 11, 0];
+  const cityImages = [8, 12, 7, 6, 2, 10, 3, 4, 5, 13, 1, 9, 3, 0];
 
   return (
     <>
       {/* Hero Section */}
       <section className="cover">
-        <img src={photos(8)} alt="Toronto communities" />
+        <Image fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 100vw, 56vw" src={photos(8)} alt="Toronto communities" />
         <div className="wrap">
-          <div className="eyebrow">Harbour · Greater Toronto Area</div>
+          <div className="eyebrow">{brand().tradingName} · Greater Toronto Area</div>
           <h1>Discover a Neighbourhood That Feels Like Home</h1>
           <p className="lead">
             Explore vibrant communities, unique neighbourhoods, local amenities, and
@@ -103,7 +104,7 @@ export default async function CommunitiesPage() {
                 className="tile"
                 href={"/communities/" + slug(city)}
               >
-                <img loading="lazy" src={photos(cityImages[index])} alt={city} />
+                <Image width={760} height={540} sizes="(max-width: 720px) 90vw, 33vw" src={photos(cityImages[index])} alt={city} />
                 <div>
                   <h3>{city}</h3>
                   <p className="caption">

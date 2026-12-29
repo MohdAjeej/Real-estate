@@ -8,7 +8,7 @@ import { ensureCompanyBrochure } from "../lib/brochures";
 async function seed() {
   await db.brokerage.upsert({
     where: { key: site },
-    create: { key: site, name: "Harbour" },
+    create: { key: site, name: "SUMAN Homes" },
     update: {},
   });
   const email = process.env.OWNER_EMAIL?.toLowerCase(),

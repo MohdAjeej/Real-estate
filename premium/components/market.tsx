@@ -1,7 +1,9 @@
 "use client";
+import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   Heart,
   BedDouble,
   Bath,
@@ -93,7 +95,7 @@ export function Cards({
         <article key={x.id} className="property">
           <div className="picture">
             <Link href={"/property/" + x.slug}>
-              <img src={x.photos[0]} alt={x.title} loading="lazy" />
+              {x.photos[0] && <Image width={800} height={560} sizes="(max-width: 720px) 90vw, (max-width: 1100px) 44vw, 30vw" unoptimized={!x.photos[0].startsWith("/photos/")} src={x.photos[0]} alt={x.title} />}
             </Link>
             <div className="flag">
               {x.demo ? "DEMO · " : ""}
@@ -115,7 +117,7 @@ export function Cards({
               </h3>
               <Save kind="Compare" id={x.id} />
             </div>
-            <Link href={"/property/" + x.slug}>
+            <Link className="address" href={"/property/" + x.slug}>
               {x.address}, {x.city}
             </Link>
             <small className="block">
@@ -133,6 +135,7 @@ export function Cards({
               {x.baths} baths <Maximize size={16} />
               {x.size.toLocaleString("en-CA")} ft²
             </div>
+            <Link className="property-action" href={"/property/" + x.slug}>View Property <ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
         </article>
       ))}
@@ -149,6 +152,7 @@ export function Gallery({
   const [n, set] = useState(0),
     [full, toggle] = useState(false);
   return (
+    <>
     <div
       className={"gallery " + (full ? "fullphoto" : "")}
       onKeyDown={(e) => {
@@ -187,6 +191,16 @@ export function Gallery({
         </div>
       )}
     </div>
+    {photos.length > 1 && (
+      <div className="gallery-thumbs">
+        {photos.map((src, i) => (
+          <button key={src + i} aria-label={"Photo " + (i + 1)} aria-pressed={i === n} onClick={() => set(i)}>
+            <img src={src} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    )}
+    </>
   );
 }
 export function Share() {
@@ -232,7 +246,7 @@ export function MapView({ items }: { items: any[] }) {
         <div className="mapcover">
           <a
             href={"https://www.google.com/maps/search/?api=1&query=" + q}
-            className="gold"
+            className="cta"
             target="_blank"
             rel="noreferrer"
           >

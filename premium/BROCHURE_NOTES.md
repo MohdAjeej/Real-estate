@@ -1,5 +1,8 @@
 # Brochure: reference review and redesign
 
+> **2026-12-29:** `/brochure` and the download API now serve the supplied `public/brochures/SUMAN_Homes_Premium_24_Page_Brochure.pdf`
+> (registered by `lib/brochures.ts`). The files described below are kept but no longer linked. Broker details live in `lib/brand.ts`.
+
 ## The reference file
 
 `Scanned Document 15.pdf` has 24 pages, phone photographs of a printed booklet. Every page was reviewed. It is **another

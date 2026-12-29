@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { brand } from "@/lib/brand";
 import { db, visible } from "@/lib/db";
 import { CommunityMap, ListingMap } from "@/components/listing-map";
 import { cities, slug as makeSlug, photos, money } from "@/lib/data";
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Band({
   title,
   children,
-  tag = "Harbour",
+  tag,
   cream = false,
   id,
 }: {
@@ -48,7 +50,7 @@ function Band({
   return (
     <section className={"band " + (cream ? "cream" : "")} id={id}>
       <div className="wrap">
-        <div className="eyebrow">{tag}</div>
+        {tag && <div className="eyebrow">{tag}</div>}
         <h2>{title}</h2>
         {children}
       </div>
@@ -97,7 +99,7 @@ export default async function CommunityPage({ params }: Props) {
     Pickering: 13,
     Ajax: 1,
     Whitby: 9,
-    Oshawa: 11,
+    Oshawa: 3,
     Barrie: 0,
   };
 
@@ -105,9 +107,9 @@ export default async function CommunityPage({ params }: Props) {
     <>
       {/* Hero Section */}
       <section className="cover">
-        <img src={photos(heroImages[city] || 8)} alt={city} />
+        <Image fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 100vw, 56vw" src={photos(heroImages[city] || 8)} alt={city} />
         <div className="wrap">
-          <div className="eyebrow">Harbour · {city}</div>
+          <div className="eyebrow">{brand().tradingName} · {city}</div>
           <h1>Discover {city}</h1>
           <p className="lead">{description}</p>
           <div className="tools">

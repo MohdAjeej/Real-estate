@@ -38,6 +38,7 @@ export function Inquiry({
       beds: defaults.beds || "",
     },
   });
+  const valuation = kind === "Seller";
   const seller = ["Seller", "Landlord"].includes(kind),
     simple = [
       "Contact",
@@ -46,10 +47,11 @@ export function Inquiry({
       "Open house",
       "Development",
     ].includes(kind);
-  const field = (k: string, l: string, t = "text") => (
-    <label>
+  const field = (k: string, l: string, t = "text", required = false, full = false) => (
+    <label className={full ? "full" : undefined}>
       {l}
-      <input type={t} {...register(k)} />
+      {required && " *"}
+      <input type={t} required={required} min={t === "number" ? 0 : undefined} step={k === "baths" ? 0.5 : undefined} {...register(k)} />
     </label>
   );
   const select = (k: string, l: string, options: string[]) => (
@@ -100,36 +102,38 @@ export function Inquiry({
       })}
     >
       <h3>
-        {kind === "Seller"
-          ? "Request a valuation"
+        {valuation
+          ? "Request your free home valuation"
           : kind === "Tenant"
             ? "Rental application"
             : kind === "Landlord"
               ? "Register your property"
-              : kind + " request"}
+              : kind === "Contact"
+                ? "Send a message"
+                : kind + " request"}
       </h3>
       <div className="fields">
-        {field("name", "Full name *")}
-        {field("email", "Email *", "email")}
-        {field("phone", "Phone")}
-        {select("city", "Location", Object.keys(cities))}
+        {field("name", "Full Name", "text", true)}
+        {field("email", "Email Address", "email", true)}
+        {field("phone", "Phone Number", "tel", valuation)}
+        {select("city", valuation ? "City" : "Location", Object.keys(cities))}
         {seller && (
           <>
-            {field("address", "Property address")}
-            {field("size", "Square feet", "number")}
+            {field("address", "Property Address", "text", valuation, true)}
           </>
         )}
         {!simple && (
           <>
-            {select("type", "Property type", types)}
-            {select("timing", "Timeline", [
+            {select("type", "Property Type", types)}
+            {field("beds", valuation ? "Number of Bedrooms" : "Bedrooms", "number")}
+            {field("baths", valuation ? "Number of Bathrooms" : "Bathrooms", "number")}
+            {seller && field("size", "Approximate Property Size (sq. ft.)", "number")}
+            {select("timing", valuation ? "Expected Selling Timeline" : "Timeline", [
               "Within 30 days",
               "1–3 months",
               "3–6 months",
               "Later",
             ])}
-            {field("beds", "Bedrooms", "number")}
-            {field("baths", "Bathrooms", "number")}
             {!seller && (
               <>
                 {field("min", "Minimum CAD", "number")}
@@ -145,12 +149,14 @@ export function Inquiry({
             )}
           </>
         )}
+        {!valuation && (
+          <label className="full">
+            Preferred appointment (your local time)
+            <input type="datetime-local" {...register("when")} />
+          </label>
+        )}
         <label className="full">
-          Preferred appointment (your local time)
-          <input type="datetime-local" {...register("when")} />
-        </label>
-        <label className="full">
-          Additional requirements
+          {valuation ? "Additional Information" : "Additional requirements"}
           <textarea {...register("message")} />
         </label>
         <label className="full flex gap-3 items-center">
@@ -165,7 +171,7 @@ export function Inquiry({
             .join(" · ")}
       </div>
       <Button disabled={isSubmitting}>
-        {isSubmitting ? "Saving…" : "Send request →"}
+        {isSubmitting ? "Saving…" : valuation ? "Request My Free Home Valuation" : "Send request →"}
       </Button>
     </form>
   );
@@ -241,7 +247,7 @@ export function Calculator({ price = 850000 }: { price?: number }) {
     <>
       <MortgageCalculator price={price} />
       <details className="mt-10">
-        <summary className="text-xl font-serif">Investment and rental cash-flow estimate</summary>
+        <summary className="text-xl">Investment and rental cash-flow estimate</summary>
         <InvestmentCalculator price={price} />
       </details>
     </>

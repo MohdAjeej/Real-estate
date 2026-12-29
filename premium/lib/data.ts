@@ -84,7 +84,7 @@ export const sections = [
   "Open houses",
   "Pre-construction",
   "Our services",
-  "Why Harbour",
+  "Why SUMAN Homes",
   "Home valuation",
   "Our agents",
   "Mortgage calculator",
