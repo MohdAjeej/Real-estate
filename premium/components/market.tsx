@@ -222,52 +222,6 @@ export function Share() {
     </button>
   );
 }
-export function MapView({ items }: { items: any[] }) {
-  const [i, set] = useState(0);
-  const selected = items[i] || items[0],
-    address =
-      selected && !selected.demo
-        ? selected.address + ", " + selected.city
-        : "Toronto, Ontario";
-  const key = process.env.NEXT_PUBLIC_MAPS_KEY;
-  const q = encodeURIComponent(address);
-  return (
-    <div className="map">
-      {key ? (
-        <iframe
-          title="Location map"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          src={
-            "https://www.google.com/maps/embed/v1/place?key=" + key + "&q=" + q
-          }
-        />
-      ) : (
-        <div className="mapcover">
-          <a
-            href={"https://www.google.com/maps/search/?api=1&query=" + q}
-            className="cta"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open {selected && !selected.demo ? selected.city : "Toronto"} in
-            Google Maps ↗
-          </a>
-        </div>
-      )}
-      {items.length > 1 && (
-        <div>
-          {items.map((x, j) => (
-            <button key={x.id} aria-pressed={i === j} onClick={() => set(j)}>
-              {x.demo ? "Demo · " : ""}
-              {x.address}, {x.city} · {money(x.price)}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 export function Filters({ q }: { q: Record<string, string> }) {
   const [term, set] = useState(q.q || "");
   const { data } = useQuery({

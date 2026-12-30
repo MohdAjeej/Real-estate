@@ -58,11 +58,6 @@ export function embedUrl(kind: string, url: string, start?: number | null) {
   }
   return null;
 }
-export function youtubeThumb(url: string) {
-  const id = youtubeId(url);
-  return id && /^[\w-]{6,20}$/.test(id) ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
-}
-
 const mediaUrl = z
   .string()
   .trim()

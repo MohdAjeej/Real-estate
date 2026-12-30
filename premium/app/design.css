@@ -35,7 +35,7 @@ small {color: var(--muted)}
 .eyebrow {margin-bottom: 12px; color: var(--royal); font: 600 14px/1.4 var(--font); letter-spacing: 0; text-transform: none}
 .eyebrow::before {display: none}
 .lead {font-size: clamp(17px, 1.25vw, 19px); line-height: 1.65}
-.designation, .years {margin: 0; color: var(--ink)}
+.designation {margin: 0; color: var(--ink)}
 :focus-visible {outline: 3px solid #417aef; outline-offset: 3px}
 
 /* ── Controls ── */
@@ -167,17 +167,8 @@ header nav .dropdown-toggle[aria-expanded=true] svg {transform: rotate(180deg)}
 .cover:not(.bp) p {margin: 20px 0 0; color: var(--muted)}
 .cover:not(.bp) .tools {margin: 30px 0 0}
 
-/* ── Meet Suman ── */
-.meet {display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 7vw, 120px); align-items: center}
-.meet .portrait {width: 100%; max-width: 540px; margin: 0; overflow: hidden; border: 0; border-radius: 18px; box-shadow: none}
+/* ── Portrait and contact details ── */
 .portrait img {display: block; width: 100%; height: auto}
-.meet .eyebrow {font-size: 13px; letter-spacing: .1em; text-transform: uppercase}
-.meet .designation {margin-top: 16px; line-height: 1.55}
-.meet .years {display: block; margin: 26px 0 0; color: var(--royal); font: 500 clamp(21px, 1.8vw, 27px)/1.3 var(--display)}
-.meet .years + p {margin: 14px 0 0}
-.meet .contact-list {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 30px 0 0; padding: 24px 0; border-block: 1px solid var(--line)}
-.meet .contact-list li:nth-child(n + 3) {grid-column: 1 / -1}
-.meet .tools {gap: 12px 18px; margin: 28px 0 0}
 .contact-list a {overflow-wrap: anywhere}
 .contact-list svg {color: var(--royal)}
 
@@ -517,8 +508,6 @@ footer .footer-legal {margin-top: 0; padding: 26px 0 34px; border-color: #ffffff
   .hero .finder .btn {grid-column: 1 / -1; width: 100%}
   .filter-control {border-top: 1px solid var(--line)}
   #home-filters:not([hidden]) {grid-template-columns: repeat(2, minmax(0, 1fr))}
-  .meet {align-items: start}
-  .meet .contact-list {grid-template-columns: minmax(0, 1fr)}
   .faq, .brochure-hero {grid-template-columns: minmax(0, 1fr)}
   .auth-layout {grid-template-columns: 1fr}
   .auth-photo {display: none}
@@ -548,7 +537,6 @@ footer .footer-legal {margin-top: 0; padding: 26px 0 34px; border-color: #ffffff
   .hero-search {padding: 6px 16px 16px}
   .hero-search .tabs {justify-content: space-between; gap: 8px; margin-bottom: 8px}
   .hero-search .tabs button {flex: 1}
-  .meet {grid-template-columns: minmax(0, 1fr)}
   .journeys, .services, .home-film__layout {grid-template-columns: minmax(0, 1fr)}
   .home-film__frame {width: min(100%, 300px); justify-self: center}
   .journeys h3 {margin-top: 16px; font-size: 23px; gap: 12px}

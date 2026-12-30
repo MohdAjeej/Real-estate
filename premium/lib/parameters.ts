@@ -23,7 +23,6 @@ const insurance = z.object({
 const tax = z.object({ sourceUrl: z.string().url(), tiers: z.array(tier).min(1), firstTimeRefundMax: z.number().min(0) });
 const transfer = z.object({ ontario: tax, toronto: tax });
 export const parameterSchemas = { "cmhc-insurance": insurance, "land-transfer-tax": transfer } as const;
-export type ParameterKey = keyof typeof parameterSchemas;
 
 // JSON cannot hold Infinity: store the open top tier as null.
 const enc = (t: [number, number][]) => t.map(([c, r]) => [Number.isFinite(c) ? c : null, r]);

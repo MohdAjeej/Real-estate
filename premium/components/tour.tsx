@@ -272,7 +272,6 @@ void main(){
   float lon=atan(d.x,-d.z),lat=asin(clamp(d.y,-1.,1.));
   gl_FragColor=texture2D(t,vec2(lon/(2.*PI)+.5,.5-lat/PI));
 }`;
-export const panoramaShader = { VERT, FRAG };
 
 function WebGLPanorama({ src, yaw = 0, title, onFail }: { src: string; yaw?: number; title: string; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);

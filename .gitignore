@@ -15,3 +15,23 @@ node_modules/
 coverage/
 test-results/
 .DS_Store
+
+# Temporary files, editor recovery files and dated project snapshots
+*.bak
+*.bak.*
+*.backup
+*.old
+*.orig
+*.rej
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+Thumbs.db
+.history/
+tmp/
+backup/
+*-backup-*/
+*.tsbuildinfo
+.next/

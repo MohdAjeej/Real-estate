@@ -54,34 +54,6 @@ export function BrokerCard({ actions = true }: { actions?: boolean }) {
   );
 }
 
-export function MeetBroker() {
-  const b = brand();
-  return (
-    <section className="band" id="meet-suman">
-      <div className="wrap meet">
-        <Portrait caption={false} />
-        <div>
-          <div className="eyebrow">Your Brampton real estate broker</div>
-          <h2>Meet {b.broker}</h2>
-          <p className="designation"><b>{b.designation}</b><br />{b.advertisedName}</p>
-          <p className="years">{b.years} Years of Real Estate Experience</p>
-          <p>
-            With {b.years} years of real estate experience, {b.broker} helps homeowners and homebuyers navigate the
-            Brampton real estate market. His approach combines local market knowledge, professional guidance and modern
-            marketing strategies to help clients make informed property decisions.
-          </p>
-          <ContactList />
-          <div className="tools">
-            <a className="btn" href={tel(b.mobile)}>Speak with Suman</a>
-            <Link className="outline-btn" href="/about#profile">Learn More</Link>
-            <Link className="more" href="/consultation">Book a Consultation</Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const serviceIcons = [House, ChartNoAxesCombined, Armchair, Megaphone, ScanEye, Activity, Container, Handshake];
 const complimentary = [
   ["Free Home Valuation", "Compare nearby sales, location and the features that make your home distinct."],
